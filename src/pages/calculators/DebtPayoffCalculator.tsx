@@ -5,6 +5,7 @@ import { Card, CardHeader } from '../../components/ui/Card'
 import { Button } from '../../components/ui/Button'
 import { calcDebtPayoff, type Debt } from '../../lib/calculators'
 import { formatCurrency } from '../../lib/format'
+import { useStore } from '../../store/useStore'
 import clsx from 'clsx'
 
 let debtCounter = 0
@@ -14,6 +15,7 @@ function newDebt(): Debt {
 }
 
 export function DebtPayoffCalculator() {
+  const myDebts = useStore((s) => s.debts)
   const [debts, setDebts] = useState<Debt[]>(() => [
     { id: 'debt-seed-1', name: 'Credit Card', balance: 6000, ratePct: 22, minPayment: 150 },
     { id: 'debt-seed-2', name: 'Car Loan', balance: 12000, ratePct: 6.5, minPayment: 280 },
@@ -44,6 +46,17 @@ export function DebtPayoffCalculator() {
       description="Compare Snowball (smallest balance first) vs. Avalanche (highest rate first)."
       inputs={
         <Card className="flex flex-col gap-4">
+          {myDebts.length > 0 && (
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() =>
+                setDebts(myDebts.map((d) => ({ id: d.id, name: d.name, balance: d.balance, ratePct: d.ratePct, minPayment: d.minPayment })))
+              }
+            >
+              Load my debts ({myDebts.length})
+            </Button>
+          )}
           <div className="flex flex-col gap-3">
             {debts.map((d) => (
               <div key={d.id} className="rounded-xl border border-border p-3">

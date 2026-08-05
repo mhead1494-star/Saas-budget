@@ -62,6 +62,15 @@ export function buildAccounts(startingBalance: number): Account[] {
   ]
 }
 
+/** Builds accounts from balances the user actually entered during onboarding. */
+export function buildAccountsFromBalances(checkingBalance: number, savingsBalance: number): Account[] {
+  const accounts: Account[] = [{ id: nextId('acct'), name: 'Everyday Checking', type: 'checking', balance: checkingBalance }]
+  if (savingsBalance > 0) {
+    accounts.push({ id: nextId('acct'), name: 'Savings', type: 'savings', balance: savingsBalance })
+  }
+  return accounts
+}
+
 /**
  * Generates ~6 months of deterministic, semi-realistic transaction history
  * so a freshly onboarded user lands on a populated dashboard instead of an

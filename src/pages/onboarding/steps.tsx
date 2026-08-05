@@ -3,10 +3,11 @@ import type { WizardState } from './wizardState'
 import { Field, Input, Select } from '../../components/ui/Field'
 import { Card } from '../../components/ui/Card'
 import { STARTER_CATEGORIES, SINKING_FUND_SUGGESTIONS, SUBSCRIPTION_SUGGESTIONS } from '../../data/mockData'
-import { formatCurrency } from '../../lib/format'
+import { formatCurrency, CURRENCY_SYMBOLS, CURRENCY_LABELS } from '../../lib/format'
 import { THEMES } from '../../theme/themes'
 import { useState } from 'react'
 import { Button } from '../../components/ui/Button'
+import type { CurrencyCode } from '../../types'
 
 interface StepProps {
   state: WizardState
@@ -88,6 +89,67 @@ export function PayStructureStepContent({ state, update }: StepProps) {
           onChange={(e) => update({ nextPayDate: e.target.value })}
         />
       </Field>
+    </div>
+  )
+}
+
+const CURRENCIES: CurrencyCode[] = ['USD', 'GBP', 'EUR']
+
+export function AccountsStepContent({ state, update }: StepProps) {
+  const symbol = CURRENCY_SYMBOLS[state.currency]
+  return (
+    <div className="flex flex-col gap-5">
+      <div>
+        <p className="mb-2 text-sm font-medium text-text">Currency</p>
+        <div className="flex gap-2">
+          {CURRENCIES.map((c) => (
+            <button
+              key={c}
+              type="button"
+              onClick={() => update({ currency: c })}
+              className={clsx(
+                'focus-ring rounded-xl border-2 px-4 py-2 text-sm font-medium transition-colors',
+                state.currency === c ? 'border-primary bg-accent text-primary' : 'border-border bg-surface text-text hover:bg-bg-alt',
+              )}
+            >
+              {CURRENCY_LABELS[c]}
+            </button>
+          ))}
+        </div>
+      </div>
+      <p className="text-xs text-text-muted">
+        Enter what you actually have today — this becomes your real starting balance. Nothing here is guessed.
+      </p>
+      <Field label="Checking account balance" htmlFor="checking-balance" hint="Your everyday spending account.">
+        <div className="flex items-center gap-2">
+          <span className="text-sm text-text-muted">{symbol}</span>
+          <Input
+            id="checking-balance"
+            type="number"
+            min={0}
+            value={state.checkingBalance}
+            onChange={(e) => update({ checkingBalance: parseFloat(e.target.value) || 0 })}
+          />
+        </div>
+      </Field>
+      <Field label="Savings balance (optional)" htmlFor="savings-balance" hint="Leave at 0 if you don't have a separate savings account yet.">
+        <div className="flex items-center gap-2">
+          <span className="text-sm text-text-muted">{symbol}</span>
+          <Input
+            id="savings-balance"
+            type="number"
+            min={0}
+            value={state.savingsBalance}
+            onChange={(e) => update({ savingsBalance: parseFloat(e.target.value) || 0 })}
+          />
+        </div>
+      </Field>
+      <Card padded className="bg-accent/40">
+        <p className="text-sm font-medium text-text">
+          Total starting balance: {symbol}
+          {(state.checkingBalance + state.savingsBalance).toLocaleString()}
+        </p>
+      </Card>
     </div>
   )
 }

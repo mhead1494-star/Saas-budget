@@ -102,3 +102,12 @@ export interface UserProfile {
 
 export type ThemeId = 'forest' | 'beige' | 'midnight'
 export type Mode = 'light' | 'dark'
+export type CurrencyCode = 'USD' | 'GBP' | 'EUR'
+
+export interface Debt {
+  id: string
+  name: string
+  balance: number
+  ratePct: number
+  minPayment: number
+}

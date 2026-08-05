@@ -1,15 +1,42 @@
+import type { CurrencyCode } from '../types'
+
+// Module-level "current currency" so formatCurrency() can be called directly
+// from any component without threading a prop everywhere. App.tsx keeps this
+// in sync with the store's currency setting via setCurrency().
+let currentCurrency: CurrencyCode = 'USD'
+
+export function setCurrency(code: CurrencyCode) {
+  currentCurrency = code
+}
+
+export function getCurrency(): CurrencyCode {
+  return currentCurrency
+}
+
+export const CURRENCY_SYMBOLS: Record<CurrencyCode, string> = {
+  USD: '$',
+  GBP: '£',
+  EUR: '€',
+}
+
+export const CURRENCY_LABELS: Record<CurrencyCode, string> = {
+  USD: 'US Dollar ($)',
+  GBP: 'British Pound (£)',
+  EUR: 'Euro (€)',
+}
+
 export function formatCurrency(value: number, opts: { compact?: boolean } = {}): string {
   if (opts.compact) {
     return new Intl.NumberFormat('en-US', {
       style: 'currency',
-      currency: 'USD',
+      currency: currentCurrency,
       notation: 'compact',
       maximumFractionDigits: 1,
     }).format(value)
   }
   return new Intl.NumberFormat('en-US', {
     style: 'currency',
-    currency: 'USD',
+    currency: currentCurrency,
     maximumFractionDigits: 0,
   }).format(value)
 }
@@ -17,7 +44,7 @@ export function formatCurrency(value: number, opts: { compact?: boolean } = {}):
 export function formatCurrencyPrecise(value: number): string {
   return new Intl.NumberFormat('en-US', {
     style: 'currency',
-    currency: 'USD',
+    currency: currentCurrency,
     maximumFractionDigits: 2,
   }).format(value)
 }

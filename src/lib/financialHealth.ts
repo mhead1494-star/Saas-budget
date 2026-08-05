@@ -1,4 +1,4 @@
-import type { Account, Category, Subscription, Transaction } from '../types'
+import type { Account, Category, Debt, Subscription, Transaction } from '../types'
 
 export interface HealthFactor {
   key: string
@@ -20,6 +20,7 @@ export interface HealthScoreInput {
   categories: Category[]
   transactions: Transaction[]
   subscriptions: Subscription[]
+  debts: Debt[]
   monthlyIncome: number
 }
 
@@ -46,7 +47,7 @@ function scoreLabel(score: number): string {
  * never drift apart.
  */
 export function computeHealthScore(input: HealthScoreInput): HealthScoreResult {
-  const { accounts, categories, transactions, subscriptions, monthlyIncome } = input
+  const { accounts, categories, transactions, subscriptions, debts, monthlyIncome } = input
   const thisMonth = currentMonthKey()
   const monthTxns = transactions.filter((t) => monthKey(t.date) === thisMonth)
   const monthExpenses = Math.abs(monthTxns.filter((t) => t.amount < 0).reduce((s, t) => s + t.amount, 0))
@@ -68,9 +69,11 @@ export function computeHealthScore(input: HealthScoreInput): HealthScoreResult {
     ? (withinBudget.length / activeCategories.length) * 100
     : 100
 
-  // 3. Debt-to-income: total credit-account balances treated as debt load.
+  // 3. Debt-to-income: credit-account balances plus tracked debts.
   // A DTI of 0% scores 100, 40%+ scores 0.
-  const debtBalance = accounts.filter((a) => a.type === 'credit').reduce((s, a) => s + Math.max(0, a.balance), 0)
+  const debtBalance =
+    accounts.filter((a) => a.type === 'credit').reduce((s, a) => s + Math.max(0, a.balance), 0) +
+    debts.reduce((s, d) => s + Math.max(0, d.balance), 0)
   const dti = debtBalance / (income * 12) // rough annualized comparison
   const debtScore = Math.max(0, 100 - (dti / 0.4) * 100)
 
@@ -115,7 +118,10 @@ export function computeHealthScore(input: HealthScoreInput): HealthScoreResult {
       weight: 0.2,
       score: Math.round(debtScore),
       contribution: 0,
-      description: debtBalance > 0 ? `Outstanding credit balances relative to annual income.` : 'No outstanding debt tracked — great work.',
+      description:
+        debtBalance > 0
+          ? `Outstanding credit balances and tracked debts relative to annual income.`
+          : 'No outstanding debt tracked — great work.',
     },
     {
       key: 'emergency-fund',

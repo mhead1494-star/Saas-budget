@@ -16,6 +16,7 @@ export function Dashboard() {
   const categories = useStore((s) => s.categories)
   const subscriptions = useStore((s) => s.subscriptions)
   const sinkingFunds = useStore((s) => s.sinkingFunds)
+  const debts = useStore((s) => s.debts)
   const profile = useStore((s) => s.profile)
   const dismissedInsightIds = useStore((s) => s.dismissedInsightIds)
   const dismissInsight = useStore((s) => s.dismissInsight)
@@ -29,8 +30,8 @@ export function Dashboard() {
   const netCashFlow = incomeThisMonth - spentThisMonth
 
   const healthScore = useMemo(
-    () => computeHealthScore({ accounts, categories, transactions, subscriptions, monthlyIncome }),
-    [accounts, categories, transactions, subscriptions, monthlyIncome],
+    () => computeHealthScore({ accounts, categories, transactions, subscriptions, debts, monthlyIncome }),
+    [accounts, categories, transactions, subscriptions, debts, monthlyIncome],
   )
 
   const insights = useMemo(

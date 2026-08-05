@@ -4,6 +4,8 @@ import type {
   Account,
   BudgetMode,
   Category,
+  CurrencyCode,
+  Debt,
   Mode,
   Paycheck,
   SinkingFund,
@@ -14,9 +16,8 @@ import type {
 } from '../types'
 import {
   STARTER_CATEGORIES,
-  buildAccounts,
+  buildAccountsFromBalances,
   buildCategories,
-  computeStartingBalance,
   generateTransactionHistory,
   nextId,
   type StarterCategory,
@@ -31,6 +32,9 @@ export interface FinishOnboardingPayload {
   incomeAmount: number
   payFrequency: Paycheck['frequency']
   nextPayDate: string
+  checkingBalance: number
+  savingsBalance: number
+  currency: CurrencyCode
   selectedCategories: StarterCategory[]
   sinkingFund: { name: string; icon: string; targetAmount: number; targetDate: string | null } | null
   subscriptions: Array<{ name: string; amount: number; billingCycle: Subscription['billingCycle']; category: string }>
@@ -46,10 +50,12 @@ interface ClarityState {
   paychecks: Paycheck[]
   sinkingFunds: SinkingFund[]
   subscriptions: Subscription[]
+  debts: Debt[]
   dismissedInsightIds: string[]
   budgetMode: BudgetMode
   themeId: ThemeId
   mode: Mode
+  currency: CurrencyCode
   lowBalanceThreshold: number
   tutorialSeen: boolean
   showTutorial: boolean
@@ -64,12 +70,21 @@ interface ClarityState {
   setBudgetMode: (mode: BudgetMode) => void
   setTheme: (themeId: ThemeId) => void
   setMode: (mode: Mode) => void
+  setCurrency: (currency: CurrencyCode) => void
   setLowBalanceThreshold: (value: number) => void
 
   addTransaction: (t: Omit<Transaction, 'id'>) => void
   addCategory: (c: Omit<Category, 'id' | 'archived' | 'rolloverBalance'>) => void
   updateCategory: (id: string, patch: Partial<Category>) => void
   archiveCategory: (id: string) => void
+
+  addAccount: (a: Omit<Account, 'id'>) => void
+  updateAccount: (id: string, patch: Partial<Account>) => void
+  removeAccount: (id: string) => void
+
+  addDebt: (d: Omit<Debt, 'id'>) => void
+  updateDebt: (id: string, patch: Partial<Debt>) => void
+  removeDebt: (id: string) => void
 
   addSinkingFund: (f: Omit<SinkingFund, 'id' | 'status' | 'currentAmount'> & { currentAmount?: number }) => void
   updateSinkingFund: (id: string, patch: Partial<SinkingFund>) => void
@@ -115,10 +130,12 @@ export const useStore = create<ClarityState>()(
       paychecks: [],
       sinkingFunds: [],
       subscriptions: [],
+      debts: [],
       dismissedInsightIds: [],
       budgetMode: 'monthly',
       themeId: DEFAULT_THEME_ID,
       mode: 'light',
+      currency: 'USD',
       lowBalanceThreshold: 500,
       tutorialSeen: false,
       showTutorial: false,
@@ -141,7 +158,7 @@ export const useStore = create<ClarityState>()(
         const categories = buildCategories(
           payload.selectedCategories.length ? payload.selectedCategories : STARTER_CATEGORIES,
         )
-        const accounts = buildAccounts(computeStartingBalance())
+        const accounts = buildAccountsFromBalances(payload.checkingBalance, payload.savingsBalance)
         const transactions = generateTransactionHistory(
           accounts,
           categories,
@@ -200,7 +217,7 @@ export const useStore = create<ClarityState>()(
             payFrequency: payload.payFrequency,
             nextPayDate: payload.nextPayDate,
             onboardingComplete: true,
-            onboardingStep: 6,
+            onboardingStep: 7,
           },
           accounts,
           transactions,
@@ -211,6 +228,7 @@ export const useStore = create<ClarityState>()(
           budgetMode: payload.payStructure === 'paycheck' ? 'paycheck' : 'monthly',
           themeId: payload.themeId,
           mode: payload.mode,
+          currency: payload.currency,
           showTutorial: true,
           tutorialSeen: false,
         })
@@ -219,6 +237,7 @@ export const useStore = create<ClarityState>()(
       setBudgetMode: (mode) => set({ budgetMode: mode }),
       setTheme: (themeId) => set({ themeId }),
       setMode: (mode) => set({ mode }),
+      setCurrency: (currency) => set({ currency }),
       setLowBalanceThreshold: (value) => set({ lowBalanceThreshold: value }),
 
       addTransaction: (t) => set((s) => ({ transactions: [...s.transactions, { ...t, id: nextId('txn') }] })),
@@ -231,6 +250,15 @@ export const useStore = create<ClarityState>()(
         set((s) => ({ categories: s.categories.map((c) => (c.id === id ? { ...c, ...patch } : c)) })),
       archiveCategory: (id) =>
         set((s) => ({ categories: s.categories.map((c) => (c.id === id ? { ...c, archived: true } : c)) })),
+
+      addAccount: (a) => set((s) => ({ accounts: [...s.accounts, { ...a, id: nextId('acct') }] })),
+      updateAccount: (id, patch) =>
+        set((s) => ({ accounts: s.accounts.map((a) => (a.id === id ? { ...a, ...patch } : a)) })),
+      removeAccount: (id) => set((s) => ({ accounts: s.accounts.filter((a) => a.id !== id) })),
+
+      addDebt: (d) => set((s) => ({ debts: [...s.debts, { ...d, id: nextId('debt') }] })),
+      updateDebt: (id, patch) => set((s) => ({ debts: s.debts.map((d) => (d.id === id ? { ...d, ...patch } : d)) })),
+      removeDebt: (id) => set((s) => ({ debts: s.debts.filter((d) => d.id !== id) })),
 
       addSinkingFund: (f) =>
         set((s) => ({
@@ -275,8 +303,10 @@ export const useStore = create<ClarityState>()(
           paychecks: [],
           sinkingFunds: [],
           subscriptions: [],
+          debts: [],
           dismissedInsightIds: [],
           budgetMode: 'monthly',
+          currency: 'USD',
           lowBalanceThreshold: 500,
           tutorialSeen: false,
           showTutorial: false,

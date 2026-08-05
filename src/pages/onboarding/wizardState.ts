@@ -1,7 +1,7 @@
 import type { PayFrequency, PayStructure } from '../../types'
 import { STARTER_CATEGORIES, type StarterCategory } from '../../data/mockData'
 import { todayISO } from '../../lib/format'
-import type { ThemeId, Mode } from '../../types'
+import type { ThemeId, Mode, CurrencyCode } from '../../types'
 
 export interface WizardSinkingFund {
   name: string
@@ -23,6 +23,9 @@ export interface WizardState {
   incomeAmount: number
   payFrequency: PayFrequency
   nextPayDate: string
+  checkingBalance: number
+  savingsBalance: number
+  currency: CurrencyCode
   selectedCategories: StarterCategory[]
   sinkingFund: WizardSinkingFund | null
   subscriptions: WizardSubscription[]
@@ -37,6 +40,9 @@ export function initialWizardState(): WizardState {
     incomeAmount: 5500,
     payFrequency: 'monthly',
     nextPayDate: todayISO(),
+    checkingBalance: 0,
+    savingsBalance: 0,
+    currency: 'USD',
     selectedCategories: [...STARTER_CATEGORIES],
     sinkingFund: null,
     subscriptions: [],
@@ -45,4 +51,4 @@ export function initialWizardState(): WizardState {
   }
 }
 
-export const TOTAL_STEPS = 6
+export const TOTAL_STEPS = 7

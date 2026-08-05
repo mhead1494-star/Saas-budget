@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { useStore } from './store/useStore'
 import { applyTheme } from './theme/themes'
+import { setCurrency } from './lib/format'
 import { AppShell } from './components/layout/AppShell'
 import { Landing } from './pages/Landing'
 import { Onboarding } from './pages/onboarding/Onboarding'
@@ -11,6 +12,7 @@ import { Budgets } from './pages/Budgets'
 import { CashFlow } from './pages/CashFlow'
 import { SinkingFunds } from './pages/SinkingFunds'
 import { Subscriptions } from './pages/Subscriptions'
+import { Debts } from './pages/Debts'
 import { CalculatorsHub } from './pages/calculators/CalculatorsHub'
 import { RetirementCalculator } from './pages/calculators/RetirementCalculator'
 import { FireCalculator } from './pages/calculators/FireCalculator'
@@ -29,10 +31,15 @@ function RequireOnboarded({ children }: { children: ReactNode }) {
 export default function App() {
   const themeId = useStore((s) => s.themeId)
   const mode = useStore((s) => s.mode)
+  const currency = useStore((s) => s.currency)
 
   useEffect(() => {
     applyTheme(themeId, mode)
   }, [themeId, mode])
+
+  // Synchronous (not an effect) so the very first render already formats
+  // currency correctly instead of flashing the previous symbol for a frame.
+  setCurrency(currency)
 
   return (
     <Routes>
@@ -50,6 +57,7 @@ export default function App() {
         <Route path="/cashflow" element={<CashFlow />} />
         <Route path="/sinking-funds" element={<SinkingFunds />} />
         <Route path="/subscriptions" element={<Subscriptions />} />
+        <Route path="/debts" element={<Debts />} />
         <Route path="/calculators" element={<CalculatorsHub />} />
         <Route path="/calculators/retirement" element={<RetirementCalculator />} />
         <Route path="/calculators/fire" element={<FireCalculator />} />

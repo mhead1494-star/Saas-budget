@@ -3,10 +3,15 @@ import clsx from 'clsx'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore'
 import { THEMES } from '../theme/themes'
+import { CURRENCY_LABELS } from '../lib/format'
 import { Card, CardHeader } from '../components/ui/Card'
 import { Button } from '../components/ui/Button'
 import { Field, Input } from '../components/ui/Field'
 import { Modal } from '../components/ui/Modal'
+import { AccountsManager } from '../components/settings/AccountsManager'
+import type { CurrencyCode } from '../types'
+
+const CURRENCIES: CurrencyCode[] = ['USD', 'GBP', 'EUR']
 
 function Toggle({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: string }) {
   return (
@@ -40,6 +45,8 @@ export function Settings() {
   const setTheme = useStore((s) => s.setTheme)
   const mode = useStore((s) => s.mode)
   const setMode = useStore((s) => s.setMode)
+  const currency = useStore((s) => s.currency)
+  const setCurrency = useStore((s) => s.setCurrency)
   const notifyRenewals = useStore((s) => s.notifyRenewals)
   const setNotifyRenewals = useStore((s) => s.setNotifyRenewals)
   const notifyLowBalance = useStore((s) => s.notifyLowBalance)
@@ -89,6 +96,11 @@ export function Settings() {
       </Card>
 
       <Card>
+        <CardHeader title="Accounts" subtitle="Edit these anytime to match your real balances" />
+        <AccountsManager />
+      </Card>
+
+      <Card>
         <CardHeader title="Appearance" subtitle="Changes apply instantly across the app" />
         <div className="flex flex-col gap-4">
           <div>
@@ -116,6 +128,16 @@ export function Settings() {
                   <span className="h-8 w-8 rounded-full" style={{ backgroundColor: t.swatch }} />
                   <span className="text-sm font-medium text-text">{t.label}</span>
                 </button>
+              ))}
+            </div>
+          </div>
+          <div>
+            <p className="mb-2 text-sm font-medium text-text">Currency</p>
+            <div className="flex flex-wrap gap-2">
+              {CURRENCIES.map((c) => (
+                <Button key={c} variant={currency === c ? 'primary' : 'secondary'} size="sm" onClick={() => setCurrency(c)}>
+                  {CURRENCY_LABELS[c]}
+                </Button>
               ))}
             </div>
           </div>

@@ -7,6 +7,7 @@ const NAV_ITEMS = [
   { to: '/cashflow', label: 'Cash Flow', icon: '📈' },
   { to: '/sinking-funds', label: 'Sinking Funds', icon: '🎯' },
   { to: '/subscriptions', label: 'Subscriptions', icon: '🔁' },
+  { to: '/debts', label: 'Debts', icon: '💳' },
   { to: '/calculators', label: 'Calculators', icon: '🧮' },
   { to: '/settings', label: 'Settings', icon: '⚙️' },
 ]

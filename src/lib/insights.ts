@@ -1,5 +1,6 @@
 import type { Category, Insight, SinkingFund, Subscription, Transaction } from '../types'
 import { daysBetween, todayISO } from './format'
+import { calcSinkingFundPace } from './sinkingFunds'
 
 export interface InsightContext {
   categories: Category[]
@@ -96,15 +97,10 @@ export function generateInsights(ctx: InsightContext): Insight[] {
   sinkingFunds
     .filter((f) => f.status === 'active' && f.targetDate)
     .forEach((f) => {
-      const remaining = f.targetAmount - f.currentAmount
-      if (remaining <= 0) return
-      const daysLeft = daysBetween(today, f.targetDate as string)
-      if (daysLeft <= 0) return
-      const monthsLeft = daysLeft / 30.44
-      const neededMonthly = remaining / Math.max(monthsLeft, 0.1)
-      if (f.monthlyContribution >= neededMonthly * 1.1) {
-        const monthsAtCurrentPace = remaining / f.monthlyContribution
-        const monthsEarly = Math.round(monthsLeft - monthsAtCurrentPace)
+      const pace = calcSinkingFundPace(f)
+      if (pace.remaining <= 0 || pace.requiredMonthly === null || pace.monthsLeft === null) return
+      if (f.monthlyContribution >= pace.requiredMonthly * 1.1) {
+        const monthsEarly = Math.round(pace.monthsLeft - pace.monthsAtCurrentPace)
         if (monthsEarly >= 1) {
           insights.push({
             id: `fund-ahead-${f.id}`,
@@ -116,14 +112,14 @@ export function generateInsights(ctx: InsightContext): Insight[] {
             severity: 'positive',
           })
         }
-      } else if (f.monthlyContribution < neededMonthly * 0.9) {
+      } else if (f.monthlyContribution < pace.requiredMonthly * 0.9) {
         insights.push({
           id: `fund-behind-${f.id}`,
           type: 'goal-progress',
-          message: `${f.name} needs ${formatMoney(neededMonthly)}/month to hit its target date — you're contributing ${formatMoney(
+          message: `${f.name} needs ${formatMoney(pace.requiredMonthly)}/month to hit its target date — you're contributing ${formatMoney(
             f.monthlyContribution,
           )}.`,
-          detail: `${formatMoney(remaining)} remaining with ${Math.round(monthsLeft)} months left.`,
+          detail: `${formatMoney(pace.remaining)} remaining with ${Math.round(pace.monthsLeft)} months left.`,
           generatedAt: today,
           dismissed: false,
           severity: 'warning',

@@ -6,6 +6,7 @@ import { initialWizardState } from './wizardState'
 import {
   WelcomeStepContent,
   PayStructureStepContent,
+  AccountsStepContent,
   CategoriesStepContent,
   SinkingFundStepContent,
   SubscriptionsStepContent,
@@ -32,6 +33,9 @@ export function Onboarding() {
       incomeAmount: state.incomeAmount,
       payFrequency: state.payFrequency,
       nextPayDate: state.nextPayDate,
+      checkingBalance: state.checkingBalance,
+      savingsBalance: state.savingsBalance,
+      currency: state.currency,
       selectedCategories: state.selectedCategories,
       sinkingFund: state.sinkingFund && state.sinkingFund.name ? state.sinkingFund : null,
       subscriptions: state.subscriptions,
@@ -56,29 +60,35 @@ export function Onboarding() {
       nextDisabled: !state.incomeAmount || state.incomeAmount <= 0,
     },
     {
+      title: 'What do you have saved today?',
+      subtitle: 'Your real balances — not a guess. This is what Clarity will show as your starting point.',
+      content: <AccountsStepContent state={state} update={update} />,
+      onNext: () => setStep(3),
+    },
+    {
       title: 'Set up your core categories',
       subtitle: 'Accept, edit, or skip — you can always change these later.',
       content: <CategoriesStepContent state={state} update={update} />,
-      onNext: () => setStep(3),
+      onNext: () => setStep(4),
     },
     {
       title: 'Create your first sinking fund',
       subtitle: 'Save toward a specific goal, separate from your everyday budget.',
       content: <SinkingFundStepContent state={state} update={update} />,
-      onNext: () => setStep(4),
+      onNext: () => setStep(5),
       onSkip: () => {
         update({ sinkingFund: null })
-        setStep(4)
+        setStep(5)
       },
     },
     {
       title: 'Add a few subscriptions',
       subtitle: "We'll track renewals and total recurring spend for you.",
       content: <SubscriptionsStepContent state={state} update={update} />,
-      onNext: () => setStep(5),
+      onNext: () => setStep(6),
       onSkip: () => {
         update({ subscriptions: [] })
-        setStep(5)
+        setStep(6)
       },
     },
     {
