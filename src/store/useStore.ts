@@ -1,0 +1,302 @@
+import { create } from 'zustand'
+import { persist } from 'zustand/middleware'
+import type {
+  Account,
+  BudgetMode,
+  Category,
+  Mode,
+  Paycheck,
+  SinkingFund,
+  Subscription,
+  Transaction,
+  ThemeId,
+  UserProfile,
+} from '../types'
+import {
+  STARTER_CATEGORIES,
+  buildAccounts,
+  buildCategories,
+  computeStartingBalance,
+  generateTransactionHistory,
+  nextId,
+  type StarterCategory,
+} from '../data/mockData'
+import { generateUpcomingPaychecks } from '../lib/paychecks'
+import { DEFAULT_THEME_ID } from '../theme/themes'
+import { addDays, todayISO } from '../lib/format'
+
+export interface FinishOnboardingPayload {
+  name: string
+  payStructure: 'salary' | 'paycheck'
+  incomeAmount: number
+  payFrequency: Paycheck['frequency']
+  nextPayDate: string
+  selectedCategories: StarterCategory[]
+  sinkingFund: { name: string; icon: string; targetAmount: number; targetDate: string | null } | null
+  subscriptions: Array<{ name: string; amount: number; billingCycle: Subscription['billingCycle']; category: string }>
+  themeId: ThemeId
+  mode: Mode
+}
+
+interface ClarityState {
+  profile: UserProfile
+  accounts: Account[]
+  transactions: Transaction[]
+  categories: Category[]
+  paychecks: Paycheck[]
+  sinkingFunds: SinkingFund[]
+  subscriptions: Subscription[]
+  dismissedInsightIds: string[]
+  budgetMode: BudgetMode
+  themeId: ThemeId
+  mode: Mode
+  lowBalanceThreshold: number
+  tutorialSeen: boolean
+  showTutorial: boolean
+  dismissedForecastWarnings: string[]
+  notifyRenewals: boolean
+  notifyLowBalance: boolean
+
+  setNotifyRenewals: (value: boolean) => void
+  setNotifyLowBalance: (value: boolean) => void
+  setOnboardingStep: (step: number) => void
+  finishOnboarding: (payload: FinishOnboardingPayload) => void
+  setBudgetMode: (mode: BudgetMode) => void
+  setTheme: (themeId: ThemeId) => void
+  setMode: (mode: Mode) => void
+  setLowBalanceThreshold: (value: number) => void
+
+  addTransaction: (t: Omit<Transaction, 'id'>) => void
+  addCategory: (c: Omit<Category, 'id' | 'archived' | 'rolloverBalance'>) => void
+  updateCategory: (id: string, patch: Partial<Category>) => void
+  archiveCategory: (id: string) => void
+
+  addSinkingFund: (f: Omit<SinkingFund, 'id' | 'status' | 'currentAmount'> & { currentAmount?: number }) => void
+  updateSinkingFund: (id: string, patch: Partial<SinkingFund>) => void
+  contributeSinkingFund: (id: string, amount: number) => void
+  setSinkingFundStatus: (id: string, status: SinkingFund['status']) => void
+
+  addSubscription: (s: Omit<Subscription, 'id'>) => void
+  updateSubscription: (id: string, patch: Partial<Subscription>) => void
+  removeSubscription: (id: string) => void
+
+  addPaycheck: (p: Omit<Paycheck, 'id'>) => void
+  removePaycheck: (id: string) => void
+
+  dismissInsight: (id: string) => void
+  dismissForecastWarning: (date: string) => void
+
+  startTutorial: () => void
+  endTutorial: () => void
+
+  resetAllData: () => void
+}
+
+function emptyProfile(): UserProfile {
+  return {
+    name: '',
+    email: '',
+    payStructure: 'salary',
+    incomeAmount: 0,
+    payFrequency: 'monthly',
+    nextPayDate: todayISO(),
+    onboardingComplete: false,
+    onboardingStep: 0,
+  }
+}
+
+export const useStore = create<ClarityState>()(
+  persist(
+    (set) => ({
+      profile: emptyProfile(),
+      accounts: [],
+      transactions: [],
+      categories: [],
+      paychecks: [],
+      sinkingFunds: [],
+      subscriptions: [],
+      dismissedInsightIds: [],
+      budgetMode: 'monthly',
+      themeId: DEFAULT_THEME_ID,
+      mode: 'light',
+      lowBalanceThreshold: 500,
+      tutorialSeen: false,
+      showTutorial: false,
+      dismissedForecastWarnings: [],
+      notifyRenewals: true,
+      notifyLowBalance: true,
+
+      setNotifyRenewals: (value) => set({ notifyRenewals: value }),
+      setNotifyLowBalance: (value) => set({ notifyLowBalance: value }),
+      setOnboardingStep: (step) =>
+        set((s) => ({ profile: { ...s.profile, onboardingStep: step } })),
+
+      finishOnboarding: (payload) => {
+        const monthlyIncome =
+          payload.payStructure === 'salary'
+            ? payload.incomeAmount
+            : payload.incomeAmount *
+              ({ weekly: 4.33, biweekly: 2.17, 'semi-monthly': 2, monthly: 1 }[payload.payFrequency] ?? 1)
+
+        const categories = buildCategories(
+          payload.selectedCategories.length ? payload.selectedCategories : STARTER_CATEGORIES,
+        )
+        const accounts = buildAccounts(computeStartingBalance())
+        const transactions = generateTransactionHistory(
+          accounts,
+          categories,
+          payload.selectedCategories.length ? payload.selectedCategories : STARTER_CATEGORIES,
+          monthlyIncome,
+        )
+        const paychecks = generateUpcomingPaychecks(
+          payload.name ? `${payload.name}'s Income` : 'Income',
+          payload.payStructure === 'salary' ? payload.incomeAmount : payload.incomeAmount,
+          payload.payStructure === 'salary' ? 'monthly' : payload.payFrequency,
+          payload.nextPayDate,
+        )
+
+        const sinkingFunds: SinkingFund[] = payload.sinkingFund
+          ? [
+              {
+                id: nextId('fund'),
+                name: payload.sinkingFund.name,
+                icon: payload.sinkingFund.icon,
+                targetAmount: payload.sinkingFund.targetAmount,
+                targetDate: payload.sinkingFund.targetDate,
+                currentAmount: 0,
+                status: 'active',
+                monthlyContribution: payload.sinkingFund.targetDate
+                  ? Math.max(
+                      25,
+                      Math.round(
+                        payload.sinkingFund.targetAmount /
+                          Math.max(
+                            1,
+                            (new Date(payload.sinkingFund.targetDate).getTime() - Date.now()) / (1000 * 60 * 60 * 24 * 30.44),
+                          ),
+                      ),
+                    )
+                  : Math.round(payload.sinkingFund.targetAmount / 12),
+              },
+            ]
+          : []
+
+        const categoryIdByName = new Map(categories.map((c) => [c.name, c.id]))
+        const subscriptions: Subscription[] = payload.subscriptions.map((s, i) => ({
+          id: nextId('sub'),
+          name: s.name,
+          amount: s.amount,
+          billingCycle: s.billingCycle,
+          nextRenewal: addDays(todayISO(), 3 + i * 4),
+          category: categoryIdByName.get(s.category) ?? categories[0]?.id ?? '',
+        }))
+
+        set({
+          profile: {
+            name: payload.name,
+            email: '',
+            payStructure: payload.payStructure,
+            incomeAmount: payload.incomeAmount,
+            payFrequency: payload.payFrequency,
+            nextPayDate: payload.nextPayDate,
+            onboardingComplete: true,
+            onboardingStep: 6,
+          },
+          accounts,
+          transactions,
+          categories,
+          paychecks,
+          sinkingFunds,
+          subscriptions,
+          budgetMode: payload.payStructure === 'paycheck' ? 'paycheck' : 'monthly',
+          themeId: payload.themeId,
+          mode: payload.mode,
+          showTutorial: true,
+          tutorialSeen: false,
+        })
+      },
+
+      setBudgetMode: (mode) => set({ budgetMode: mode }),
+      setTheme: (themeId) => set({ themeId }),
+      setMode: (mode) => set({ mode }),
+      setLowBalanceThreshold: (value) => set({ lowBalanceThreshold: value }),
+
+      addTransaction: (t) => set((s) => ({ transactions: [...s.transactions, { ...t, id: nextId('txn') }] })),
+
+      addCategory: (c) =>
+        set((s) => ({
+          categories: [...s.categories, { ...c, id: nextId('cat'), archived: false, rolloverBalance: 0 }],
+        })),
+      updateCategory: (id, patch) =>
+        set((s) => ({ categories: s.categories.map((c) => (c.id === id ? { ...c, ...patch } : c)) })),
+      archiveCategory: (id) =>
+        set((s) => ({ categories: s.categories.map((c) => (c.id === id ? { ...c, archived: true } : c)) })),
+
+      addSinkingFund: (f) =>
+        set((s) => ({
+          sinkingFunds: [
+            ...s.sinkingFunds,
+            { ...f, id: nextId('fund'), status: 'active', currentAmount: f.currentAmount ?? 0 },
+          ],
+        })),
+      updateSinkingFund: (id, patch) =>
+        set((s) => ({ sinkingFunds: s.sinkingFunds.map((f) => (f.id === id ? { ...f, ...patch } : f)) })),
+      contributeSinkingFund: (id, amount) =>
+        set((s) => ({
+          sinkingFunds: s.sinkingFunds.map((f) =>
+            f.id === id ? { ...f, currentAmount: Math.min(f.targetAmount, f.currentAmount + amount) } : f,
+          ),
+        })),
+      setSinkingFundStatus: (id, status) =>
+        set((s) => ({ sinkingFunds: s.sinkingFunds.map((f) => (f.id === id ? { ...f, status } : f)) })),
+
+      addSubscription: (sub) =>
+        set((s) => ({ subscriptions: [...s.subscriptions, { ...sub, id: nextId('sub') }] })),
+      updateSubscription: (id, patch) =>
+        set((s) => ({ subscriptions: s.subscriptions.map((sub) => (sub.id === id ? { ...sub, ...patch } : sub)) })),
+      removeSubscription: (id) => set((s) => ({ subscriptions: s.subscriptions.filter((sub) => sub.id !== id) })),
+
+      addPaycheck: (p) => set((s) => ({ paychecks: [...s.paychecks, { ...p, id: nextId('pay') }] })),
+      removePaycheck: (id) => set((s) => ({ paychecks: s.paychecks.filter((p) => p.id !== id) })),
+
+      dismissInsight: (id) => set((s) => ({ dismissedInsightIds: [...s.dismissedInsightIds, id] })),
+      dismissForecastWarning: (date) =>
+        set((s) => ({ dismissedForecastWarnings: [...s.dismissedForecastWarnings, date] })),
+
+      startTutorial: () => set({ showTutorial: true }),
+      endTutorial: () => set({ showTutorial: false, tutorialSeen: true }),
+
+      resetAllData: () => {
+        set({
+          profile: emptyProfile(),
+          accounts: [],
+          transactions: [],
+          categories: [],
+          paychecks: [],
+          sinkingFunds: [],
+          subscriptions: [],
+          dismissedInsightIds: [],
+          budgetMode: 'monthly',
+          lowBalanceThreshold: 500,
+          tutorialSeen: false,
+          showTutorial: false,
+          dismissedForecastWarnings: [],
+        })
+      },
+    }),
+    {
+      name: 'clarity-store',
+    },
+  ),
+)
+
+export function useProfile() {
+  return useStore((s) => s.profile)
+}
+
+// small helper for computing a monthly-equivalent income figure anywhere in the app
+export function monthlyIncomeOf(profile: UserProfile): number {
+  if (profile.payStructure === 'salary') return profile.incomeAmount
+  const multiplier = { weekly: 4.33, biweekly: 2.17, 'semi-monthly': 2, monthly: 1 }[profile.payFrequency] ?? 1
+  return profile.incomeAmount * multiplier
+}
