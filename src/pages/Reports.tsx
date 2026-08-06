@@ -20,6 +20,7 @@ import {
   yearIncome,
   yearSpend,
 } from '../lib/selectors'
+import { computeHabitSpend, habitComparison } from '../lib/lifestyleInsights'
 
 function pctChange(current: number, previous: number): number | null {
   if (previous === 0) return null
@@ -52,7 +53,7 @@ export function Reports() {
   const transactions = useStore((s) => s.transactions)
   const categories = useStore((s) => s.categories)
 
-  const [view, setView] = useState<'monthly' | 'yearly'>('monthly')
+  const [view, setView] = useState<'monthly' | 'yearly' | 'lifestyle'>('monthly')
   const months = useMemo(() => availableMonths(transactions), [transactions])
   const years = useMemo(() => availableYears(transactions), [transactions])
 
@@ -76,7 +77,7 @@ export function Reports() {
           <p className="mt-1 text-sm text-text-muted">Look back at any month or year on record.</p>
         </div>
         <div className="inline-flex rounded-xl border border-border bg-bg-alt p-1">
-          {(['monthly', 'yearly'] as const).map((v) => (
+          {(['monthly', 'yearly', 'lifestyle'] as const).map((v) => (
             <button
               key={v}
               onClick={() => setView(v)}
@@ -91,7 +92,7 @@ export function Reports() {
         </div>
       </div>
 
-      {view === 'monthly' ? (
+      {view === 'monthly' && (
         <MonthlyReport
           selectedMonth={selectedMonth}
           setSelectedMonth={setSelectedMonth}
@@ -99,7 +100,8 @@ export function Reports() {
           transactions={transactions}
           categories={categories}
         />
-      ) : (
+      )}
+      {view === 'yearly' && (
         <YearlyReport
           selectedYear={selectedYear}
           setSelectedYear={setSelectedYear}
@@ -108,6 +110,7 @@ export function Reports() {
           categories={categories}
         />
       )}
+      {view === 'lifestyle' && <LifestyleReport transactions={transactions} categories={categories} />}
     </div>
   )
 }
@@ -308,6 +311,64 @@ function YearlyReport({
       </Card>
 
       <SpendingDonut data={donutData} subtitle={String(selectedYear)} />
+    </div>
+  )
+}
+
+function LifestyleReport({ transactions, categories }: { transactions: Transaction[]; categories: Category[] }) {
+  const year = new Date().getFullYear()
+  const habits = useMemo(() => computeHabitSpend(categories, transactions, year), [categories, transactions, year])
+
+  if (habits.length === 0) {
+    return (
+      <EmptyState
+        icon="☕"
+        title="No discretionary habits detected yet"
+        description="Once you have a few months of spending, Clarity will surface your top recurring habits here."
+      />
+    )
+  }
+
+  const top = habits.slice(0, 6)
+
+  return (
+    <div className="flex flex-col gap-6">
+      <Card>
+        <CardHeader title="Your top habits this year" subtitle="Ranked by total spend at each merchant" />
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {top.map((h) => {
+            const comparison = habitComparison(h.totalThisYear)
+            return (
+              <div key={h.merchant} className="rounded-xl border border-border p-4">
+                <div className="flex items-center gap-2">
+                  <span className="text-lg">{h.categoryIcon}</span>
+                  <div>
+                    <p className="text-sm font-semibold text-text">{h.merchant}</p>
+                    <p className="text-xs text-text-muted">{h.categoryName}</p>
+                  </div>
+                </div>
+                <p className="mt-3 text-2xl font-bold text-text">{formatCurrency(h.totalThisYear)}</p>
+                <p className="text-xs text-text-muted">this year · {h.txnCount} purchases</p>
+                {comparison && <p className="mt-2 text-xs text-primary">{comparison}</p>}
+              </div>
+            )
+          })}
+        </div>
+      </Card>
+
+      <Card>
+        <CardHeader title="All-time by merchant" subtitle="Every recurring habit Clarity has tracked" />
+        <div className="flex flex-col gap-2">
+          {habits.map((h) => (
+            <div key={h.merchant} className="flex items-center justify-between rounded-lg bg-bg-alt px-3 py-2 text-sm">
+              <span className="flex items-center gap-2 text-text">
+                {h.categoryIcon} {h.merchant}
+              </span>
+              <span className="text-text-muted">{formatCurrency(h.totalAllTime)} all-time</span>
+            </div>
+          ))}
+        </div>
+      </Card>
     </div>
   )
 }

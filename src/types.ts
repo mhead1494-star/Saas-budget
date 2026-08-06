@@ -115,3 +115,14 @@ export interface Debt {
   /** Day of month (1-31) the minimum payment is due, if known. */
   dueDay?: number
 }
+
+export type ChallengeTemplateId = 'no-spend-weekend' | 'no-dining-out-week' | 'savings-sprint' | 'under-budget-month'
+
+export interface Challenge {
+  id: string
+  templateId: ChallengeTemplateId
+  startDate: string // ISO date
+  endDate: string // ISO date, inclusive
+  /** Only meaningful for 'savings-sprint' — the amount the user is aiming to save over the period. */
+  targetAmount?: number
+}

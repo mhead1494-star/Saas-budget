@@ -26,6 +26,20 @@ export function yearOf(iso: string): number {
   return Number(iso.slice(0, 4))
 }
 
+/** Sum of expense transactions (as a positive number) in an inclusive ISO date range. */
+export function spendInRange(transactions: Transaction[], start: string, end: string, categoryId?: string): number {
+  return Math.abs(
+    transactions
+      .filter((t) => t.amount < 0 && t.date >= start && t.date <= end && (!categoryId || t.category === categoryId))
+      .reduce((s, t) => s + t.amount, 0),
+  )
+}
+
+/** Sum of income transactions in an inclusive ISO date range. */
+export function incomeInRange(transactions: Transaction[], start: string, end: string): number {
+  return transactions.filter((t) => t.amount > 0 && t.date >= start && t.date <= end).reduce((s, t) => s + t.amount, 0)
+}
+
 export function yearSpend(transactions: Transaction[], year: number, categoryId?: string): number {
   return Math.abs(
     transactions

@@ -10,6 +10,7 @@ const NAV_ITEMS = [
   { to: '/debts', label: 'Debts', icon: '💳' },
   { to: '/calendar', label: 'Calendar', icon: '📅' },
   { to: '/reports', label: 'Reports', icon: '📋' },
+  { to: '/challenges', label: 'Challenges', icon: '🏆' },
   { to: '/calculators', label: 'Calculators', icon: '🧮' },
   { to: '/settings', label: 'Settings', icon: '⚙️' },
 ]

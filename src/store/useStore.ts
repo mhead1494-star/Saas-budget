@@ -4,6 +4,8 @@ import type {
   Account,
   BudgetMode,
   Category,
+  Challenge,
+  ChallengeTemplateId,
   CurrencyCode,
   Debt,
   Mode,
@@ -51,6 +53,8 @@ interface ClarityState {
   sinkingFunds: SinkingFund[]
   subscriptions: Subscription[]
   debts: Debt[]
+  challenges: Challenge[]
+  dismissedCheckInWeeks: string[]
   dismissedInsightIds: string[]
   budgetMode: BudgetMode
   themeId: ThemeId
@@ -87,6 +91,10 @@ interface ClarityState {
   addDebt: (d: Omit<Debt, 'id'>) => void
   updateDebt: (id: string, patch: Partial<Debt>) => void
   removeDebt: (id: string) => void
+
+  startChallenge: (templateId: ChallengeTemplateId, dates: { startDate: string; endDate: string }, targetAmount?: number) => void
+  abandonChallenge: (id: string) => void
+  dismissCheckInWeek: (weekKey: string) => void
 
   addSinkingFund: (f: Omit<SinkingFund, 'id' | 'status' | 'currentAmount'> & { currentAmount?: number }) => void
   updateSinkingFund: (id: string, patch: Partial<SinkingFund>) => void
@@ -133,6 +141,8 @@ export const useStore = create<ClarityState>()(
       sinkingFunds: [],
       subscriptions: [],
       debts: [],
+      challenges: [],
+      dismissedCheckInWeeks: [],
       dismissedInsightIds: [],
       budgetMode: 'monthly',
       themeId: DEFAULT_THEME_ID,
@@ -308,6 +318,16 @@ export const useStore = create<ClarityState>()(
       updateDebt: (id, patch) => set((s) => ({ debts: s.debts.map((d) => (d.id === id ? { ...d, ...patch } : d)) })),
       removeDebt: (id) => set((s) => ({ debts: s.debts.filter((d) => d.id !== id) })),
 
+      startChallenge: (templateId, dates, targetAmount) =>
+        set((s) => ({
+          challenges: [
+            ...s.challenges,
+            { id: nextId('chal'), templateId, startDate: dates.startDate, endDate: dates.endDate, targetAmount },
+          ],
+        })),
+      abandonChallenge: (id) => set((s) => ({ challenges: s.challenges.filter((c) => c.id !== id) })),
+      dismissCheckInWeek: (weekKey) => set((s) => ({ dismissedCheckInWeeks: [...s.dismissedCheckInWeeks, weekKey] })),
+
       addSinkingFund: (f) =>
         set((s) => ({
           sinkingFunds: [
@@ -352,6 +372,8 @@ export const useStore = create<ClarityState>()(
           sinkingFunds: [],
           subscriptions: [],
           debts: [],
+          challenges: [],
+          dismissedCheckInWeeks: [],
           dismissedInsightIds: [],
           budgetMode: 'monthly',
           currency: 'USD',

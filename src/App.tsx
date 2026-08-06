@@ -15,6 +15,7 @@ import { Subscriptions } from './pages/Subscriptions'
 import { Debts } from './pages/Debts'
 import { Calendar } from './pages/Calendar'
 import { Reports } from './pages/Reports'
+import { Challenges } from './pages/Challenges'
 import { CalculatorsHub } from './pages/calculators/CalculatorsHub'
 import { RetirementCalculator } from './pages/calculators/RetirementCalculator'
 import { FireCalculator } from './pages/calculators/FireCalculator'
@@ -62,6 +63,7 @@ export default function App() {
         <Route path="/debts" element={<Debts />} />
         <Route path="/calendar" element={<Calendar />} />
         <Route path="/reports" element={<Reports />} />
+        <Route path="/challenges" element={<Challenges />} />
         <Route path="/calculators" element={<CalculatorsHub />} />
         <Route path="/calculators/retirement" element={<RetirementCalculator />} />
         <Route path="/calculators/fire" element={<FireCalculator />} />
