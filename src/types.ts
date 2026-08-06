@@ -126,3 +126,10 @@ export interface Challenge {
   /** Only meaningful for 'savings-sprint' — the amount the user is aiming to save over the period. */
   targetAmount?: number
 }
+
+export interface CategoryRule {
+  id: string
+  /** Lowercase substring matched against a transaction's merchant. */
+  matchText: string
+  categoryId: string
+}

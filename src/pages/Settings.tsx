@@ -9,6 +9,8 @@ import { Button } from '../components/ui/Button'
 import { Field, Input } from '../components/ui/Field'
 import { Modal } from '../components/ui/Modal'
 import { AccountsManager } from '../components/settings/AccountsManager'
+import { CategoryRulesManager } from '../components/settings/CategoryRulesManager'
+import { ImportCsvModal } from '../components/ImportCsvModal'
 import type { CurrencyCode } from '../types'
 
 const CURRENCIES: CurrencyCode[] = ['USD', 'GBP', 'EUR']
@@ -57,8 +59,10 @@ export function Settings() {
   const resetAllData = useStore((s) => s.resetAllData)
 
   const fullState = useStore()
+  const accounts = useStore((s) => s.accounts)
   const navigate = useNavigate()
   const [confirmReset, setConfirmReset] = useState(false)
+  const [importOpen, setImportOpen] = useState(false)
 
   function exportData() {
     const blob = new Blob([JSON.stringify(fullState, null, 2)], { type: 'application/json' })
@@ -98,6 +102,11 @@ export function Settings() {
       <Card>
         <CardHeader title="Accounts" subtitle="Edit these anytime to match your real balances" />
         <AccountsManager />
+      </Card>
+
+      <Card>
+        <CardHeader title="Category rules" subtitle="Auto-categorize transactions by merchant name" />
+        <CategoryRulesManager />
       </Card>
 
       <Card>
@@ -167,6 +176,9 @@ export function Settings() {
       <Card>
         <CardHeader title="Data management" subtitle="Clarity stores your data locally in this browser" />
         <div className="flex flex-wrap gap-3">
+          <Button variant="secondary" onClick={() => setImportOpen(true)} disabled={accounts.length === 0}>
+            Import transactions (CSV)
+          </Button>
           <Button variant="secondary" onClick={exportData}>
             Export data as JSON
           </Button>
@@ -175,6 +187,8 @@ export function Settings() {
           </Button>
         </div>
       </Card>
+
+      <ImportCsvModal open={importOpen} onClose={() => setImportOpen(false)} />
 
       <Modal
         open={confirmReset}

@@ -4,6 +4,7 @@ import { Button } from './ui/Button'
 import { Field, Input, Select } from './ui/Field'
 import { useStore } from '../store/useStore'
 import { todayISO } from '../lib/format'
+import { applyCategoryRules } from '../lib/categoryRules'
 
 interface AddTransactionModalProps {
   open: boolean
@@ -15,6 +16,7 @@ export function AddTransactionModal({ open, onClose }: AddTransactionModalProps)
   const categories = allCategories.filter((c) => !c.archived)
   const accounts = useStore((s) => s.accounts)
   const addTransaction = useStore((s) => s.addTransaction)
+  const categoryRules = useStore((s) => s.categoryRules)
 
   const [merchant, setMerchant] = useState('')
   const [amount, setAmount] = useState('')
@@ -82,7 +84,19 @@ export function AddTransactionModal({ open, onClose }: AddTransactionModalProps)
           </Button>
         </div>
         <Field label="Merchant / description" htmlFor="txn-merchant">
-          <Input id="txn-merchant" value={merchant} onChange={(e) => setMerchant(e.target.value)} placeholder="Trader Joe's" />
+          <Input
+            id="txn-merchant"
+            value={merchant}
+            onChange={(e) => {
+              const value = e.target.value
+              setMerchant(value)
+              if (!categoryId) {
+                const suggested = applyCategoryRules(value, categoryRules)
+                if (suggested) setCategoryId(suggested)
+              }
+            }}
+            placeholder="Trader Joe's"
+          />
         </Field>
         <Field label="Amount" htmlFor="txn-amount">
           <Input

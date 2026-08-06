@@ -10,6 +10,7 @@ import { Onboarding } from './pages/onboarding/Onboarding'
 import { Dashboard } from './pages/Dashboard'
 import { Budgets } from './pages/Budgets'
 import { CashFlow } from './pages/CashFlow'
+import { NetWorth } from './pages/NetWorth'
 import { SinkingFunds } from './pages/SinkingFunds'
 import { Subscriptions } from './pages/Subscriptions'
 import { Debts } from './pages/Debts'
@@ -23,6 +24,7 @@ import { MortgageCalculator } from './pages/calculators/MortgageCalculator'
 import { DebtPayoffCalculator } from './pages/calculators/DebtPayoffCalculator'
 import { EmergencyFundCalculator } from './pages/calculators/EmergencyFundCalculator'
 import { InvestmentGrowthCalculator } from './pages/calculators/InvestmentGrowthCalculator'
+import { WhatIfCalculator } from './pages/calculators/WhatIfCalculator'
 import { Settings } from './pages/Settings'
 
 function RequireOnboarded({ children }: { children: ReactNode }) {
@@ -58,6 +60,7 @@ export default function App() {
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/budgets" element={<Budgets />} />
         <Route path="/cashflow" element={<CashFlow />} />
+        <Route path="/net-worth" element={<NetWorth />} />
         <Route path="/sinking-funds" element={<SinkingFunds />} />
         <Route path="/subscriptions" element={<Subscriptions />} />
         <Route path="/debts" element={<Debts />} />
@@ -71,6 +74,7 @@ export default function App() {
         <Route path="/calculators/debt-payoff" element={<DebtPayoffCalculator />} />
         <Route path="/calculators/emergency-fund" element={<EmergencyFundCalculator />} />
         <Route path="/calculators/investment-growth" element={<InvestmentGrowthCalculator />} />
+        <Route path="/calculators/what-if" element={<WhatIfCalculator />} />
         <Route path="/settings" element={<Settings />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

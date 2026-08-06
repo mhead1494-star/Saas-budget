@@ -8,6 +8,7 @@ const CALCULATORS = [
   { to: '/calculators/debt-payoff', icon: '💳', title: 'Debt Payoff Calculator', desc: 'Compare Snowball vs. Avalanche strategies across multiple debts.' },
   { to: '/calculators/emergency-fund', icon: '🛟', title: 'Emergency Fund Calculator', desc: 'How much to save, and how long it will take at your contribution rate.' },
   { to: '/calculators/investment-growth', icon: '📈', title: 'Investment Growth Calculator', desc: 'See contributions vs. growth-from-returns over time.' },
+  { to: '/calculators/what-if', icon: '⚖️', title: 'Debt vs. Savings Simulator', desc: 'See whether extra cash is better spent paying down debt or growing savings.' },
 ]
 
 export function CalculatorsHub() {

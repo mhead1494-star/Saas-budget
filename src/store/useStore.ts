@@ -4,6 +4,7 @@ import type {
   Account,
   BudgetMode,
   Category,
+  CategoryRule,
   Challenge,
   ChallengeTemplateId,
   CurrencyCode,
@@ -16,6 +17,7 @@ import type {
   ThemeId,
   UserProfile,
 } from '../types'
+import { applyCategoryRules } from '../lib/categoryRules'
 import {
   STARTER_CATEGORIES,
   buildAccountsFromBalances,
@@ -54,6 +56,7 @@ interface ClarityState {
   subscriptions: Subscription[]
   debts: Debt[]
   challenges: Challenge[]
+  categoryRules: CategoryRule[]
   dismissedCheckInWeeks: string[]
   dismissedInsightIds: string[]
   budgetMode: BudgetMode
@@ -80,9 +83,13 @@ interface ClarityState {
   addTransaction: (t: Omit<Transaction, 'id'>) => void
   addExtraIncome: (description: string, amount: number, date: string) => void
   addUnexpectedBill: (description: string, amount: number, date: string) => void
+  importTransactions: (rows: { date: string; merchant: string; amount: number; accountId: string }[]) => number
   addCategory: (c: Omit<Category, 'id' | 'archived' | 'rolloverBalance'>) => void
   updateCategory: (id: string, patch: Partial<Category>) => void
   archiveCategory: (id: string) => void
+
+  addCategoryRule: (matchText: string, categoryId: string) => void
+  removeCategoryRule: (id: string) => void
 
   addAccount: (a: Omit<Account, 'id'>) => void
   updateAccount: (id: string, patch: Partial<Account>) => void
@@ -142,6 +149,7 @@ export const useStore = create<ClarityState>()(
       subscriptions: [],
       debts: [],
       challenges: [],
+      categoryRules: [],
       dismissedCheckInWeeks: [],
       dismissedInsightIds: [],
       budgetMode: 'monthly',
@@ -300,6 +308,52 @@ export const useStore = create<ClarityState>()(
           }
         }),
 
+      importTransactions: (rows) => {
+        let imported = 0
+        set((s) => {
+          let categories = s.categories
+          let uncategorized = categories.find((c) => c.name === 'Uncategorized')
+          const newTxns: Transaction[] = rows.map((r) => {
+            let categoryId: string
+            if (r.amount > 0) {
+              categoryId = 'income'
+            } else {
+              const matched = applyCategoryRules(r.merchant, s.categoryRules)
+              if (matched) {
+                categoryId = matched
+              } else {
+                if (!uncategorized) {
+                  uncategorized = {
+                    id: nextId('cat'),
+                    name: 'Uncategorized',
+                    monthlyTarget: 0,
+                    rollover: false,
+                    rolloverBalance: 0,
+                    archived: false,
+                    icon: '📥',
+                    color: 'var(--color-chart-6)',
+                  }
+                  categories = [...categories, uncategorized]
+                }
+                categoryId = uncategorized.id
+              }
+            }
+            imported += 1
+            return {
+              id: nextId('txn'),
+              accountId: r.accountId,
+              date: r.date,
+              amount: r.amount,
+              category: categoryId,
+              merchant: r.merchant,
+              isRecurring: false,
+            }
+          })
+          return { categories, transactions: [...s.transactions, ...newTxns] }
+        })
+        return imported
+      },
+
       addCategory: (c) =>
         set((s) => ({
           categories: [...s.categories, { ...c, id: nextId('cat'), archived: false, rolloverBalance: 0 }],
@@ -308,6 +362,12 @@ export const useStore = create<ClarityState>()(
         set((s) => ({ categories: s.categories.map((c) => (c.id === id ? { ...c, ...patch } : c)) })),
       archiveCategory: (id) =>
         set((s) => ({ categories: s.categories.map((c) => (c.id === id ? { ...c, archived: true } : c)) })),
+
+      addCategoryRule: (matchText, categoryId) =>
+        set((s) => ({
+          categoryRules: [...s.categoryRules, { id: nextId('rule'), matchText: matchText.trim().toLowerCase(), categoryId }],
+        })),
+      removeCategoryRule: (id) => set((s) => ({ categoryRules: s.categoryRules.filter((r) => r.id !== id) })),
 
       addAccount: (a) => set((s) => ({ accounts: [...s.accounts, { ...a, id: nextId('acct') }] })),
       updateAccount: (id, patch) =>
@@ -373,6 +433,7 @@ export const useStore = create<ClarityState>()(
           subscriptions: [],
           debts: [],
           challenges: [],
+          categoryRules: [],
           dismissedCheckInWeeks: [],
           dismissedInsightIds: [],
           budgetMode: 'monthly',
