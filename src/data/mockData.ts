@@ -72,9 +72,10 @@ export function buildAccountsFromBalances(checkingBalance: number, savingsBalanc
 }
 
 /**
- * Generates ~6 months of deterministic, semi-realistic transaction history
- * so a freshly onboarded user lands on a populated dashboard instead of an
- * empty one, without needing a real bank feed.
+ * Generates ~24 months of deterministic, semi-realistic transaction history
+ * so a freshly onboarded user lands on a populated dashboard — and has a
+ * full prior year to look back on in Reports — instead of an empty one,
+ * without needing a real bank feed.
  */
 export function generateTransactionHistory(
   accounts: Account[],
@@ -82,6 +83,7 @@ export function generateTransactionHistory(
   starterMeta: StarterCategory[],
   monthlyIncome: number,
   seed = 42,
+  monthsOfHistory = 24,
 ): Transaction[] {
   const rng = mulberry32(seed)
   const txns: Transaction[] = []
@@ -90,7 +92,7 @@ export function generateTransactionHistory(
 
   const todayDay = today.getDate()
 
-  for (let monthsAgo = 5; monthsAgo >= 0; monthsAgo--) {
+  for (let monthsAgo = monthsOfHistory - 1; monthsAgo >= 0; monthsAgo--) {
     const isCurrentMonth = monthsAgo === 0
     const monthDate = new Date(today.getFullYear(), today.getMonth() - monthsAgo, 1)
     const year = monthDate.getFullYear()

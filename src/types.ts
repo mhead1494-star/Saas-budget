@@ -9,6 +9,8 @@ export interface Account {
   name: string
   type: AccountType
   balance: number
+  /** Annual interest rate (APY), relevant for savings accounts. */
+  interestRatePct?: number
 }
 
 export interface Transaction {
@@ -110,4 +112,6 @@ export interface Debt {
   balance: number
   ratePct: number
   minPayment: number
+  /** Day of month (1-31) the minimum payment is due, if known. */
+  dueDay?: number
 }

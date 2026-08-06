@@ -13,6 +13,8 @@ import { CashFlow } from './pages/CashFlow'
 import { SinkingFunds } from './pages/SinkingFunds'
 import { Subscriptions } from './pages/Subscriptions'
 import { Debts } from './pages/Debts'
+import { Calendar } from './pages/Calendar'
+import { Reports } from './pages/Reports'
 import { CalculatorsHub } from './pages/calculators/CalculatorsHub'
 import { RetirementCalculator } from './pages/calculators/RetirementCalculator'
 import { FireCalculator } from './pages/calculators/FireCalculator'
@@ -58,6 +60,8 @@ export default function App() {
         <Route path="/sinking-funds" element={<SinkingFunds />} />
         <Route path="/subscriptions" element={<Subscriptions />} />
         <Route path="/debts" element={<Debts />} />
+        <Route path="/calendar" element={<Calendar />} />
+        <Route path="/reports" element={<Reports />} />
         <Route path="/calculators" element={<CalculatorsHub />} />
         <Route path="/calculators/retirement" element={<RetirementCalculator />} />
         <Route path="/calculators/fire" element={<FireCalculator />} />

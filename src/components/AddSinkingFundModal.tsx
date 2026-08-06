@@ -63,6 +63,7 @@ export function AddSinkingFundModal({ open, onClose, prefill }: AddSinkingFundMo
             id="new-fund-target"
             type="number"
             min={0}
+            step="0.01"
             value={targetAmount}
             onChange={(e) => setTargetAmount(parseFloat(e.target.value) || 0)}
           />
@@ -75,6 +76,7 @@ export function AddSinkingFundModal({ open, onClose, prefill }: AddSinkingFundMo
             id="new-fund-contribution"
             type="number"
             min={0}
+            step="0.01"
             value={monthlyContribution}
             onChange={(e) => setMonthlyContribution(parseFloat(e.target.value) || 0)}
           />

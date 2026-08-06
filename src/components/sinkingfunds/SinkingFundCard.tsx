@@ -70,6 +70,7 @@ export function SinkingFundCard({ fund }: { fund: SinkingFund }) {
           <input
             type="number"
             min={1}
+            step="0.01"
             value={amount}
             onChange={(e) => setAmount(parseFloat(e.target.value) || 0)}
             className="focus-ring w-20 rounded-lg border border-border bg-surface px-2 py-1.5 text-sm"

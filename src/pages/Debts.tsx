@@ -115,6 +115,7 @@ export function Debts() {
                     id="extra-payment"
                     type="number"
                     min={0}
+                    step="0.01"
                     value={extraPayment}
                     onChange={(e) => setExtraPayment(parseFloat(e.target.value) || 0)}
                     className="focus-ring w-full rounded-xl border border-border bg-surface px-3 py-2.5 text-sm text-text"

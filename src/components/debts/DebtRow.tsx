@@ -6,10 +6,10 @@ import { formatCurrency } from '../../lib/format'
 export function DebtRow({ debt }: { debt: Debt }) {
   const updateDebt = useStore((s) => s.updateDebt)
   const removeDebt = useStore((s) => s.removeDebt)
-  const [editing, setEditing] = useState<null | 'balance' | 'ratePct' | 'minPayment'>(null)
+  const [editing, setEditing] = useState<null | 'balance' | 'ratePct' | 'minPayment' | 'dueDay'>(null)
   const [draft, setDraft] = useState(0)
 
-  function startEdit(field: 'balance' | 'ratePct' | 'minPayment', value: number) {
+  function startEdit(field: 'balance' | 'ratePct' | 'minPayment' | 'dueDay', value: number) {
     setDraft(value)
     setEditing(field)
   }
@@ -40,6 +40,7 @@ export function DebtRow({ debt }: { debt: Debt }) {
           display={`${debt.ratePct}%`}
           editing={editing === 'ratePct'}
           draft={draft}
+          step={0.1}
           onStart={() => startEdit('ratePct', debt.ratePct)}
           onChange={setDraft}
           onCommit={commit}
@@ -51,6 +52,17 @@ export function DebtRow({ debt }: { debt: Debt }) {
           editing={editing === 'minPayment'}
           draft={draft}
           onStart={() => startEdit('minPayment', debt.minPayment)}
+          onChange={setDraft}
+          onCommit={commit}
+        />
+        <EditableStat
+          label="Due day"
+          value={debt.dueDay ?? 1}
+          display={debt.dueDay ? `Day ${debt.dueDay}` : 'Not set'}
+          editing={editing === 'dueDay'}
+          draft={draft}
+          step={1}
+          onStart={() => startEdit('dueDay', debt.dueDay ?? 1)}
           onChange={setDraft}
           onCommit={commit}
         />
@@ -72,6 +84,7 @@ function EditableStat({
   display,
   editing,
   draft,
+  step = 0.01,
   onStart,
   onChange,
   onCommit,
@@ -81,6 +94,7 @@ function EditableStat({
   display: string
   editing: boolean
   draft: number
+  step?: number
   onStart: () => void
   onChange: (v: number) => void
   onCommit: () => void
@@ -93,6 +107,7 @@ function EditableStat({
           autoFocus
           type="number"
           min={0}
+          step={step}
           value={draft}
           onChange={(e) => onChange(parseFloat(e.target.value) || 0)}
           onBlur={onCommit}

@@ -43,6 +43,11 @@ export function CashFlow() {
 
   const activeWarnings = notifyLowBalance ? forecast.lowBalanceDays.filter((d) => !dismissedForecastWarnings.includes(d.date)) : []
 
+  const today = new Date()
+  const endOfMonthDate = new Date(today.getFullYear(), today.getMonth() + 1, 0).toISOString().slice(0, 10)
+  const endOfMonthPoint =
+    forecast.points.find((p) => p.date === endOfMonthDate) ?? forecast.points[forecast.points.length - 1]
+
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -66,6 +71,27 @@ export function CashFlow() {
             </button>
           ))}
         </div>
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <Card>
+          <p className="text-xs font-medium text-text-muted">Balance today</p>
+          <p className="mt-2 text-2xl font-bold text-text">{formatCurrency(forecast.startingBalance)}</p>
+        </Card>
+        <Card>
+          <p className="text-xs font-medium text-text-muted">
+            {endOfMonthPoint.date === endOfMonthDate ? 'Projected end-of-month balance' : `Projected balance by ${formatDate(endOfMonthPoint.date)}`}
+          </p>
+          <p className={clsx('mt-2 text-2xl font-bold', endOfMonthPoint.balance >= 0 ? 'text-text' : 'text-danger')}>
+            {formatCurrency(endOfMonthPoint.balance)}
+          </p>
+        </Card>
+        <Card>
+          <p className="text-xs font-medium text-text-muted">Days below threshold</p>
+          <p className={clsx('mt-2 text-2xl font-bold', forecast.lowBalanceDays.length > 0 ? 'text-warning' : 'text-success')}>
+            {forecast.lowBalanceDays.length}
+          </p>
+        </Card>
       </div>
 
       {activeWarnings.length > 0 && (
@@ -139,6 +165,7 @@ export function CashFlow() {
               id="threshold"
               type="number"
               min={0}
+              step="0.01"
               value={lowBalanceThreshold}
               onChange={(e) => setLowBalanceThreshold(parseFloat(e.target.value) || 0)}
             />

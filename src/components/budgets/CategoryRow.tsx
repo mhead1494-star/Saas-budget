@@ -61,6 +61,7 @@ export function CategoryRow({ category, spent, target, periodLabel }: CategoryRo
                 autoFocus
                 type="number"
                 min={0}
+                step="0.01"
                 value={draftTarget}
                 onChange={(e) => setDraftTarget(parseFloat(e.target.value) || 0)}
                 onBlur={() => {

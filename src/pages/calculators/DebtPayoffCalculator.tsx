@@ -80,7 +80,7 @@ export function DebtPayoffCalculator() {
                 <div className="mt-2 grid grid-cols-3 gap-2 text-xs">
                   <label className="flex flex-col gap-1 text-text-muted">
                     Balance
-                    <input type="number" min={0} value={d.balance} onChange={(e) => updateDebt(d.id, { balance: parseFloat(e.target.value) || 0 })} className="focus-ring rounded-lg border border-border bg-surface px-2 py-1" />
+                    <input type="number" min={0} step="0.01" value={d.balance} onChange={(e) => updateDebt(d.id, { balance: parseFloat(e.target.value) || 0 })} className="focus-ring rounded-lg border border-border bg-surface px-2 py-1" />
                   </label>
                   <label className="flex flex-col gap-1 text-text-muted">
                     Rate %
@@ -88,7 +88,7 @@ export function DebtPayoffCalculator() {
                   </label>
                   <label className="flex flex-col gap-1 text-text-muted">
                     Min payment
-                    <input type="number" min={0} value={d.minPayment} onChange={(e) => updateDebt(d.id, { minPayment: parseFloat(e.target.value) || 0 })} className="focus-ring rounded-lg border border-border bg-surface px-2 py-1" />
+                    <input type="number" min={0} step="0.01" value={d.minPayment} onChange={(e) => updateDebt(d.id, { minPayment: parseFloat(e.target.value) || 0 })} className="focus-ring rounded-lg border border-border bg-surface px-2 py-1" />
                   </label>
                 </div>
               </div>

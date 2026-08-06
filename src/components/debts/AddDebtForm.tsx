@@ -10,6 +10,7 @@ export function AddDebtForm() {
   const [balance, setBalance] = useState(1000)
   const [ratePct, setRatePct] = useState(18)
   const [minPayment, setMinPayment] = useState(50)
+  const [dueDay, setDueDay] = useState(1)
 
   if (!open) {
     return (
@@ -24,11 +25,12 @@ export function AddDebtForm() {
 
   function submit() {
     if (!name.trim() || balance <= 0) return
-    addDebt({ name: name.trim(), balance, ratePct, minPayment })
+    addDebt({ name: name.trim(), balance, ratePct, minPayment, dueDay })
     setName('')
     setBalance(1000)
     setRatePct(18)
     setMinPayment(50)
+    setDueDay(1)
     setOpen(false)
   }
 
@@ -44,7 +46,7 @@ export function AddDebtForm() {
         <label className="text-xs font-medium text-text-muted" htmlFor="new-debt-balance">
           Balance
         </label>
-        <Input id="new-debt-balance" type="number" min={0} value={balance} onChange={(e) => setBalance(parseFloat(e.target.value) || 0)} className="mt-1" />
+        <Input id="new-debt-balance" type="number" min={0} step="0.01" value={balance} onChange={(e) => setBalance(parseFloat(e.target.value) || 0)} className="mt-1" />
       </div>
       <div className="w-24">
         <label className="text-xs font-medium text-text-muted" htmlFor="new-debt-rate">
@@ -56,7 +58,13 @@ export function AddDebtForm() {
         <label className="text-xs font-medium text-text-muted" htmlFor="new-debt-min">
           Min payment
         </label>
-        <Input id="new-debt-min" type="number" min={0} value={minPayment} onChange={(e) => setMinPayment(parseFloat(e.target.value) || 0)} className="mt-1" />
+        <Input id="new-debt-min" type="number" min={0} step="0.01" value={minPayment} onChange={(e) => setMinPayment(parseFloat(e.target.value) || 0)} className="mt-1" />
+      </div>
+      <div className="w-24">
+        <label className="text-xs font-medium text-text-muted" htmlFor="new-debt-due">
+          Due day
+        </label>
+        <Input id="new-debt-due" type="number" min={1} max={31} value={dueDay} onChange={(e) => setDueDay(parseInt(e.target.value, 10) || 1)} className="mt-1" />
       </div>
       <div className="flex gap-2">
         <Button variant="secondary" onClick={() => setOpen(false)}>

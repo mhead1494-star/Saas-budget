@@ -2,6 +2,7 @@ import clsx from 'clsx'
 import { useStore } from '../store/useStore'
 import { MonthlyBudgetView } from '../components/budgets/MonthlyBudgetView'
 import { PaycheckBudgetView } from '../components/budgets/PaycheckBudgetView'
+import { IncomeAdjustmentsCard } from '../components/budgets/IncomeAdjustmentsCard'
 
 export function Budgets() {
   const budgetMode = useStore((s) => s.budgetMode)
@@ -31,6 +32,8 @@ export function Budgets() {
           ))}
         </div>
       </div>
+
+      <IncomeAdjustmentsCard />
 
       {budgetMode === 'monthly' ? <MonthlyBudgetView /> : <PaycheckBudgetView />}
     </div>

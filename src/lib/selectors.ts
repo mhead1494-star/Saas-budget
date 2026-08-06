@@ -22,6 +22,65 @@ export function monthIncome(transactions: Transaction[], key: string): number {
   return transactions.filter((t) => t.amount > 0 && monthKey(t.date) === key).reduce((s, t) => s + t.amount, 0)
 }
 
+export function yearOf(iso: string): number {
+  return Number(iso.slice(0, 4))
+}
+
+export function yearSpend(transactions: Transaction[], year: number, categoryId?: string): number {
+  return Math.abs(
+    transactions
+      .filter((t) => t.amount < 0 && yearOf(t.date) === year && (!categoryId || t.category === categoryId))
+      .reduce((s, t) => s + t.amount, 0),
+  )
+}
+
+export function yearIncome(transactions: Transaction[], year: number): number {
+  return transactions.filter((t) => t.amount > 0 && yearOf(t.date) === year).reduce((s, t) => s + t.amount, 0)
+}
+
+export function yearCategoryBreakdown(categories: Category[], transactions: Transaction[], year: number): CategorySpendSlice[] {
+  return categories
+    .filter((c) => !c.archived)
+    .map((c) => ({
+      categoryId: c.id,
+      name: c.name,
+      icon: c.icon,
+      color: c.color,
+      value: yearSpend(transactions, year, c.id),
+    }))
+    .filter((s) => s.value > 0)
+    .sort((a, b) => b.value - a.value)
+}
+
+/** Years present in transaction history, most recent first. */
+export function availableYears(transactions: Transaction[]): number[] {
+  const years = new Set(transactions.map((t) => yearOf(t.date)))
+  return Array.from(years).sort((a, b) => b - a)
+}
+
+export interface MonthOption {
+  key: string
+  label: string
+}
+
+/** Months present in transaction history, most recent first. */
+export function availableMonths(transactions: Transaction[]): MonthOption[] {
+  const seen = new Map<string, MonthOption>()
+  transactions.forEach((t) => {
+    const key = monthKey(t.date)
+    if (!seen.has(key)) {
+      const d = new Date(t.date + 'T00:00:00')
+      seen.set(key, { key, label: d.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) })
+    }
+  })
+  // Compare numerically (not lexicographically — "9" vs "10" would sort wrong as strings).
+  return Array.from(seen.values()).sort((a, b) => {
+    const [ay, am] = a.key.split('-').map(Number)
+    const [by, bm] = b.key.split('-').map(Number)
+    return by - ay || bm - am
+  })
+}
+
 export interface MonthTrendPoint {
   key: string
   label: string

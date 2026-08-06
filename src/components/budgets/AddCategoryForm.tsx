@@ -47,6 +47,7 @@ export function AddCategoryForm() {
           id="new-cat-target"
           type="number"
           min={0}
+          step="0.01"
           value={target}
           onChange={(e) => setTarget(parseFloat(e.target.value) || 0)}
           className="mt-1"

@@ -62,6 +62,7 @@ export function PayStructureStepContent({ state, update }: StepProps) {
           id="income-amount"
           type="number"
           min={0}
+          step="0.01"
           value={state.incomeAmount}
           onChange={(e) => update({ incomeAmount: parseFloat(e.target.value) || 0 })}
         />
@@ -127,6 +128,7 @@ export function AccountsStepContent({ state, update }: StepProps) {
             id="checking-balance"
             type="number"
             min={0}
+            step="0.01"
             value={state.checkingBalance}
             onChange={(e) => update({ checkingBalance: parseFloat(e.target.value) || 0 })}
           />
@@ -139,6 +141,7 @@ export function AccountsStepContent({ state, update }: StepProps) {
             id="savings-balance"
             type="number"
             min={0}
+            step="0.01"
             value={state.savingsBalance}
             onChange={(e) => update({ savingsBalance: parseFloat(e.target.value) || 0 })}
           />
@@ -202,6 +205,7 @@ export function CategoriesStepContent({ state, update }: StepProps) {
               <input
                 type="number"
                 min={0}
+                step="0.01"
                 disabled={!selected}
                 value={current?.monthlyTarget ?? c.monthlyTarget}
                 onChange={(e) => updateTarget(c.name, parseFloat(e.target.value) || 0)}
@@ -275,6 +279,7 @@ export function SinkingFundStepContent({ state, update }: StepProps) {
                 id="fund-target"
                 type="number"
                 min={0}
+                step="0.01"
                 value={active.targetAmount}
                 onChange={(e) => update({ sinkingFund: { ...active, targetAmount: parseFloat(e.target.value) || 0 } })}
               />

@@ -4,12 +4,12 @@ import { EmptyState } from '../ui/EmptyState'
 import { formatCurrency } from '../../lib/format'
 import type { CategorySpendSlice } from '../../lib/selectors'
 
-export function SpendingDonut({ data }: { data: CategorySpendSlice[] }) {
+export function SpendingDonut({ data, subtitle = 'Current month' }: { data: CategorySpendSlice[]; subtitle?: string }) {
   const total = data.reduce((s, d) => s + d.value, 0)
 
   return (
     <Card>
-      <CardHeader title="Spending by category" subtitle="Current month" />
+      <CardHeader title="Spending by category" subtitle={subtitle} />
       {data.length === 0 ? (
         <EmptyState icon="🥧" title="No spending yet this month" description="Add a transaction to see your category breakdown." />
       ) : (

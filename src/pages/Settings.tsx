@@ -151,7 +151,7 @@ export function Settings() {
           <Toggle checked={notifyLowBalance} onChange={setNotifyLowBalance} label="Low-balance cash flow warnings" />
           <div className="max-w-xs">
             <Field label="Low-balance threshold" htmlFor="settings-threshold">
-              <Input id="settings-threshold" type="number" min={0} value={lowBalanceThreshold} onChange={(e) => setLowBalanceThreshold(parseFloat(e.target.value) || 0)} />
+              <Input id="settings-threshold" type="number" min={0} step="0.01" value={lowBalanceThreshold} onChange={(e) => setLowBalanceThreshold(parseFloat(e.target.value) || 0)} />
             </Field>
           </div>
         </div>

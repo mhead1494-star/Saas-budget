@@ -74,6 +74,8 @@ interface ClarityState {
   setLowBalanceThreshold: (value: number) => void
 
   addTransaction: (t: Omit<Transaction, 'id'>) => void
+  addExtraIncome: (description: string, amount: number, date: string) => void
+  addUnexpectedBill: (description: string, amount: number, date: string) => void
   addCategory: (c: Omit<Category, 'id' | 'archived' | 'rolloverBalance'>) => void
   updateCategory: (id: string, patch: Partial<Category>) => void
   archiveCategory: (id: string) => void
@@ -241,6 +243,52 @@ export const useStore = create<ClarityState>()(
       setLowBalanceThreshold: (value) => set({ lowBalanceThreshold: value }),
 
       addTransaction: (t) => set((s) => ({ transactions: [...s.transactions, { ...t, id: nextId('txn') }] })),
+
+      addExtraIncome: (description, amount, date) =>
+        set((s) => {
+          const accountId = s.accounts.find((a) => a.type === 'checking')?.id ?? s.accounts[0]?.id ?? ''
+          return {
+            transactions: [
+              ...s.transactions,
+              { id: nextId('txn'), accountId, date, amount, category: 'income', merchant: description, isRecurring: false },
+            ],
+          }
+        }),
+
+      addUnexpectedBill: (description, amount, date) =>
+        set((s) => {
+          const accountId = s.accounts.find((a) => a.type === 'checking')?.id ?? s.accounts[0]?.id ?? ''
+          let categories = s.categories
+          let unexpectedCategory = categories.find((c) => c.name === 'Unexpected')
+          if (!unexpectedCategory) {
+            unexpectedCategory = {
+              id: nextId('cat'),
+              name: 'Unexpected',
+              monthlyTarget: 0,
+              rollover: false,
+              rolloverBalance: 0,
+              archived: false,
+              icon: '⚠️',
+              color: 'var(--color-chart-4)',
+            }
+            categories = [...categories, unexpectedCategory]
+          }
+          return {
+            categories,
+            transactions: [
+              ...s.transactions,
+              {
+                id: nextId('txn'),
+                accountId,
+                date,
+                amount: -Math.abs(amount),
+                category: unexpectedCategory.id,
+                merchant: description,
+                isRecurring: false,
+              },
+            ],
+          }
+        }),
 
       addCategory: (c) =>
         set((s) => ({
