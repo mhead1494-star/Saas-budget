@@ -3,7 +3,7 @@ import { useStore, monthlyIncomeOf } from '../store/useStore'
 import { computeHealthScore } from '../lib/financialHealth'
 import { generateInsights } from '../lib/insights'
 import { generateWeeklyCheckIn } from '../lib/weeklyCheckIn'
-import { totalBalance, monthKey, monthSpend, monthIncome, trailingMonths, categoryBreakdown, balanceTrend } from '../lib/selectors'
+import { totalBalance, monthKey, monthSpend, monthIncome, trailingMonths, categoryBreakdown } from '../lib/selectors'
 import { todayISO } from '../lib/format'
 import { KpiCards } from '../components/dashboard/KpiCards'
 import { HealthScoreCard } from '../components/dashboard/HealthScoreCard'
@@ -11,7 +11,7 @@ import { InsightsFeed } from '../components/dashboard/InsightsFeed'
 import { WeeklyCheckInCard } from '../components/dashboard/WeeklyCheckInCard'
 import { SpendingDonut } from '../components/dashboard/SpendingDonut'
 import { TrendChart } from '../components/dashboard/TrendChart'
-import { BalanceTrendChart } from '../components/dashboard/BalanceTrendChart'
+import { MiniCalendarCard } from '../components/dashboard/MiniCalendarCard'
 
 export function Dashboard() {
   const accounts = useStore((s) => s.accounts)
@@ -49,7 +49,6 @@ export function Dashboard() {
 
   const trend = useMemo(() => trailingMonths(transactions, 6), [transactions])
   const donutData = useMemo(() => categoryBreakdown(categories, transactions, thisKey), [categories, transactions, thisKey])
-  const balanceHistory = useMemo(() => balanceTrend(balance, transactions, 6), [balance, transactions])
 
   const checkIn = useMemo(
     () =>
@@ -92,7 +91,7 @@ export function Dashboard() {
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <SpendingDonut data={donutData} />
-        <BalanceTrendChart data={balanceHistory} />
+        <MiniCalendarCard />
       </div>
     </div>
   )

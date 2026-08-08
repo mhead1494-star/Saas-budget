@@ -3,14 +3,27 @@ import { addDays } from './format'
 
 export interface CalendarEvent {
   date: string // ISO date
-  type: 'subscription' | 'debt' | 'paycheck'
+  type: 'bill' | 'debt' | 'paycheck'
   label: string
   amount: number
   icon: string
 }
 
-function stepDaysForCycle(cycle: Subscription['billingCycle']): number {
+export function stepDaysForCycle(cycle: Subscription['billingCycle']): number {
   return cycle === 'weekly' ? 7 : cycle === 'monthly' ? 30 : cycle === 'quarterly' ? 91 : 365
+}
+
+/** The next occurrence of a bill after it's been paid, advanced by one billing cycle. */
+export function nextRenewalAfter(date: string, cycle: Subscription['billingCycle']): string {
+  return addDays(date, stepDaysForCycle(cycle))
+}
+
+/** This month's occurrence of a given due day (1-31, clamped to the month's actual length), relative to `todayIso`. */
+export function dueDateThisMonth(dueDay: number, todayIso: string): string {
+  const d = new Date(todayIso + 'T00:00:00')
+  const daysInMonth = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate()
+  const day = Math.min(Math.max(1, dueDay), daysInMonth)
+  return new Date(d.getFullYear(), d.getMonth(), day).toISOString().slice(0, 10)
 }
 
 /** Projects subscription renewal dates forward/backward to cover [rangeStart, rangeEnd]. */
@@ -64,7 +77,7 @@ export function buildCalendarEvents(
 
   subscriptions.forEach((sub) => {
     projectRenewals(sub, rangeStart, rangeEnd).forEach((date) => {
-      events.push({ date, type: 'subscription', label: sub.name, amount: sub.amount, icon: '🔁' })
+      events.push({ date, type: 'bill', label: sub.name, amount: sub.amount, icon: '🧾' })
     })
   })
 

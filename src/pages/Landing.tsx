@@ -7,7 +7,7 @@ const FEATURES = [
   { icon: '💰', title: 'Monthly & paycheck budgeting', desc: 'Envelope-style monthly budgets or per-paycheck allocation — your call, switch anytime.' },
   { icon: '📈', title: 'Cash flow forecasting', desc: 'See 30/60/90 days ahead with a confidence band and low-balance warnings.' },
   { icon: '🎯', title: 'Sinking funds & goals', desc: 'Save toward Emergency Funds, vacations, and more with a clear pace toward each target.' },
-  { icon: '🔁', title: 'Subscription tracking', desc: 'Catch renewals before they surprise you, and see your total recurring spend at a glance.' },
+  { icon: '🧾', title: 'Bill tracking', desc: 'Catch due dates before they surprise you, and see your total recurring spend at a glance.' },
   { icon: '🧮', title: '6 premium calculators', desc: 'Retirement, FIRE, mortgage, debt payoff, emergency fund, and investment growth.' },
   { icon: '✨', title: 'Financial Health Score', desc: 'One transparent number blending savings rate, budget adherence, debt, and more.' },
 ]

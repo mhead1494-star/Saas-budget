@@ -27,7 +27,12 @@ export const STARTER_CATEGORIES: StarterCategory[] = [
   { name: 'Personal', monthlyTarget: 160, icon: '✨', colorIndex: 2, merchants: ['Clothing Store', 'Salon', 'Bookstore'] },
 ]
 
-export const SUBSCRIPTION_SUGGESTIONS: Array<Pick<Subscription, 'name' | 'amount' | 'billingCycle' | 'category'>> = [
+export const BILL_SUGGESTIONS: Array<Pick<Subscription, 'name' | 'amount' | 'billingCycle' | 'category'>> = [
+  { name: 'Rent / Mortgage', amount: 1500, billingCycle: 'monthly', category: 'Housing' },
+  { name: 'Electricity', amount: 80, billingCycle: 'monthly', category: 'Utilities' },
+  { name: 'Internet', amount: 60, billingCycle: 'monthly', category: 'Utilities' },
+  { name: 'Phone Plan', amount: 45, billingCycle: 'monthly', category: 'Utilities' },
+  { name: 'Car Insurance', amount: 120, billingCycle: 'monthly', category: 'Transport' },
   { name: 'Netflix', amount: 15.49, billingCycle: 'monthly', category: 'Entertainment' },
   { name: 'Spotify', amount: 11.99, billingCycle: 'monthly', category: 'Entertainment' },
   { name: 'Gym Membership', amount: 44.99, billingCycle: 'monthly', category: 'Health' },

@@ -10,11 +10,15 @@ export interface WizardSinkingFund {
   targetDate: string | null
 }
 
-export interface WizardSubscription {
+export interface WizardBill {
   name: string
   amount: number
   billingCycle: 'weekly' | 'monthly' | 'quarterly' | 'yearly'
   category: string
+  /** Day of month (1-31) the bill is due. */
+  dueDay: number
+  /** Whether this bill has already been paid for the current month. */
+  paidThisMonth: boolean
 }
 
 export interface WizardState {
@@ -28,7 +32,7 @@ export interface WizardState {
   currency: CurrencyCode
   selectedCategories: StarterCategory[]
   sinkingFund: WizardSinkingFund | null
-  subscriptions: WizardSubscription[]
+  subscriptions: WizardBill[]
   themeId: ThemeId
   mode: Mode
 }

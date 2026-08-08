@@ -144,27 +144,3 @@ export function categoryBreakdown(categories: Category[], transactions: Transact
     .sort((a, b) => b.value - a.value)
 }
 
-/**
- * Reconstructs balance at the end of each of the last `months` months by
- * walking backward from today's actual balance and un-applying transactions
- * that happened after each cutoff date.
- */
-export function balanceTrend(currentBalance: number, transactions: Transaction[], months: number): { label: string; balance: number }[] {
-  const today = new Date()
-  const todayStr = today.toISOString().slice(0, 10)
-  const points: { label: string; balance: number }[] = []
-  for (let monthsAgo = months - 1; monthsAgo >= 0; monthsAgo--) {
-    const isCurrent = monthsAgo === 0
-    const lastDayOfMonth = new Date(today.getFullYear(), today.getMonth() - monthsAgo + 1, 0)
-    const cutoff = isCurrent ? todayStr : lastDayOfMonth.toISOString().slice(0, 10)
-    const sumAfterCutoff = transactions.filter((t) => t.date > cutoff).reduce((s, t) => s + t.amount, 0)
-    points.push({
-      label: lastDayOfMonth.toLocaleDateString('en-US', { month: 'short' }),
-      // Floored at 0: this is a reconstructed illustrative trend, not real
-      // history, so a small real starting balance shouldn't render as an
-      // impossible-looking negative balance a few months back.
-      balance: Math.max(0, Math.round(currentBalance - sumAfterCutoff)),
-    })
-  }
-  return points
-}

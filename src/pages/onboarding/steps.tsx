@@ -1,8 +1,8 @@
 import clsx from 'clsx'
-import type { WizardState } from './wizardState'
+import type { WizardBill, WizardState } from './wizardState'
 import { Field, Input, Select } from '../../components/ui/Field'
 import { Card } from '../../components/ui/Card'
-import { STARTER_CATEGORIES, SINKING_FUND_SUGGESTIONS, SUBSCRIPTION_SUGGESTIONS } from '../../data/mockData'
+import { STARTER_CATEGORIES, SINKING_FUND_SUGGESTIONS, BILL_SUGGESTIONS } from '../../data/mockData'
 import { formatCurrency, CURRENCY_SYMBOLS, CURRENCY_LABELS } from '../../lib/format'
 import { THEMES } from '../../theme/themes'
 import { useState } from 'react'
@@ -158,6 +158,7 @@ export function AccountsStepContent({ state, update }: StepProps) {
 }
 
 export function CategoriesStepContent({ state, update }: StepProps) {
+  const symbol = CURRENCY_SYMBOLS[state.currency]
   const selectedNames = new Set(state.selectedCategories.map((c) => c.name))
 
   function toggle(name: string) {
@@ -201,7 +202,7 @@ export function CategoriesStepContent({ state, update }: StepProps) {
             <span className="text-lg" aria-hidden="true">{c.icon}</span>
             <span className="flex-1 text-sm font-medium text-text">{c.name}</span>
             <div className="flex items-center gap-1 text-sm text-text-muted">
-              $
+              {symbol}
               <input
                 type="number"
                 min={0}
@@ -299,45 +300,132 @@ export function SinkingFundStepContent({ state, update }: StepProps) {
   )
 }
 
-export function SubscriptionsStepContent({ state, update }: StepProps) {
-  const selected = state.subscriptions
+export function BillsStepContent({ state, update }: StepProps) {
+  const bills = state.subscriptions
+  const selectedNames = new Set(bills.map((b) => b.name))
+  const categoryNames = state.selectedCategories.map((c) => c.name)
 
-  function toggle(name: string) {
-    if (selected.some((s) => s.name === name)) {
-      update({ subscriptions: selected.filter((s) => s.name !== name) })
-    } else {
-      const s = SUBSCRIPTION_SUGGESTIONS.find((x) => x.name === name)!
-      update({ subscriptions: [...selected, s] })
-    }
+  function addSuggestion(s: (typeof BILL_SUGGESTIONS)[number]) {
+    update({ subscriptions: [...bills, { ...s, dueDay: 1, paidThisMonth: false }] })
+  }
+
+  function addCustom() {
+    update({
+      subscriptions: [
+        ...bills,
+        { name: '', amount: 50, billingCycle: 'monthly', category: categoryNames[0] ?? '', dueDay: 1, paidThisMonth: false },
+      ],
+    })
+  }
+
+  function updateBill(index: number, patch: Partial<WizardBill>) {
+    update({ subscriptions: bills.map((b, i) => (i === index ? { ...b, ...patch } : b)) })
+  }
+
+  function removeBill(index: number) {
+    update({ subscriptions: bills.filter((_, i) => i !== index) })
   }
 
   return (
-    <div className="flex flex-col gap-2">
-      <p className="mb-2 text-xs text-text-muted">
-        Optional — add 1–3 subscriptions you already know about. You can manage the full list later.
+    <div className="flex flex-col gap-4">
+      <p className="text-xs text-text-muted">
+        Add the bills you pay every month — rent, utilities, subscriptions. Tell us the due day and whether you've already paid it
+        this month, so your dashboard and calendar start accurate.
       </p>
-      {SUBSCRIPTION_SUGGESTIONS.map((s) => {
-        const isSelected = selected.some((x) => x.name === s.name)
-        return (
+
+      <div className="flex flex-wrap gap-1.5">
+        {BILL_SUGGESTIONS.filter((s) => !selectedNames.has(s.name)).map((s) => (
           <button
             key={s.name}
             type="button"
-            onClick={() => toggle(s.name)}
-            className={clsx(
-              'focus-ring flex items-center justify-between rounded-xl border-2 p-3 text-left transition-colors',
-              isSelected ? 'border-primary bg-accent' : 'border-border bg-surface hover:bg-bg-alt',
-            )}
+            onClick={() => addSuggestion(s)}
+            className="focus-ring rounded-full border border-border bg-bg-alt px-2.5 py-1 text-xs text-text-muted hover:bg-surface-hover"
           >
-            <div>
-              <p className="text-sm font-medium text-text">{s.name}</p>
-              <p className="text-xs text-text-muted">
-                {formatCurrency(s.amount)} / {s.billingCycle}
-              </p>
-            </div>
-            <span className="text-lg">{isSelected ? '✓' : '+'}</span>
+            + {s.name}
           </button>
-        )
-      })}
+        ))}
+        <button
+          type="button"
+          onClick={addCustom}
+          className="focus-ring rounded-full border border-dashed border-border px-2.5 py-1 text-xs text-text-muted hover:bg-bg-alt"
+        >
+          + Custom bill
+        </button>
+      </div>
+
+      {bills.length === 0 ? (
+        <p className="text-sm text-text-muted">No bills added yet — pick a suggestion above or add a custom one.</p>
+      ) : (
+        <div className="flex flex-col gap-3">
+          {bills.map((b, i) => (
+            <div key={i} className="rounded-xl border border-border p-3">
+              <div className="flex items-center justify-between gap-2">
+                <input
+                  value={b.name}
+                  onChange={(e) => updateBill(i, { name: e.target.value })}
+                  placeholder="Bill name"
+                  className="focus-ring w-full rounded-lg border-0 bg-transparent text-sm font-medium text-text"
+                  aria-label="Bill name"
+                />
+                <button
+                  onClick={() => removeBill(i)}
+                  aria-label={`Remove ${b.name || 'bill'}`}
+                  className="focus-ring shrink-0 rounded-full p-1 text-text-muted hover:bg-bg-alt hover:text-danger"
+                >
+                  ✕
+                </button>
+              </div>
+              <div className="mt-2 grid grid-cols-2 gap-2 text-xs sm:grid-cols-4">
+                <label className="flex flex-col gap-1 text-text-muted">
+                  Amount
+                  <input
+                    type="number"
+                    min={0}
+                    step="0.01"
+                    value={b.amount}
+                    onChange={(e) => updateBill(i, { amount: parseFloat(e.target.value) || 0 })}
+                    className="focus-ring rounded-lg border border-border bg-surface px-2 py-1"
+                  />
+                </label>
+                <label className="flex flex-col gap-1 text-text-muted">
+                  Category
+                  <select
+                    value={b.category}
+                    onChange={(e) => updateBill(i, { category: e.target.value })}
+                    className="focus-ring rounded-lg border border-border bg-surface px-2 py-1"
+                  >
+                    {categoryNames.map((name) => (
+                      <option key={name} value={name}>
+                        {name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="flex flex-col gap-1 text-text-muted">
+                  Due day
+                  <input
+                    type="number"
+                    min={1}
+                    max={31}
+                    value={b.dueDay}
+                    onChange={(e) => updateBill(i, { dueDay: parseInt(e.target.value, 10) || 1 })}
+                    className="focus-ring rounded-lg border border-border bg-surface px-2 py-1"
+                  />
+                </label>
+                <label className="flex items-center gap-1.5 self-end pb-1 text-text-muted">
+                  <input
+                    type="checkbox"
+                    checked={b.paidThisMonth}
+                    onChange={(e) => updateBill(i, { paidThisMonth: e.target.checked })}
+                    className="h-4 w-4 accent-[var(--color-primary)]"
+                  />
+                  Paid already
+                </label>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   )
 }

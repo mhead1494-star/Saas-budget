@@ -1,5 +1,5 @@
 import type { Category, Insight, SinkingFund, Subscription, Transaction } from '../types'
-import { daysBetween, todayISO } from './format'
+import { daysBetween, formatCurrency, todayISO } from './format'
 import { calcSinkingFundPace } from './sinkingFunds'
 
 export interface InsightContext {
@@ -127,13 +127,13 @@ export function generateInsights(ctx: InsightContext): Insight[] {
       }
     })
 
-  // 4. Upcoming subscription renewals
+  // 4. Upcoming bills
   const upcoming = subscriptions.filter((s) => daysBetween(today, s.nextRenewal) <= 7 && daysBetween(today, s.nextRenewal) >= 0)
   if (upcoming.length > 0) {
     insights.push({
       id: `subs-renewing-${thisKey}-${upcoming.length}`,
       type: 'subscription',
-      message: `${upcoming.length} subscription${upcoming.length === 1 ? '' : 's'} renew${upcoming.length === 1 ? 's' : ''} in the next 7 days.`,
+      message: `${upcoming.length} bill${upcoming.length === 1 ? '' : 's'} due in the next 7 days.`,
       detail: upcoming.map((s) => `${s.name} — ${formatMoney(s.amount)} on ${s.nextRenewal}`).join(', '),
       generatedAt: today,
       dismissed: false,
@@ -163,5 +163,5 @@ export function generateInsights(ctx: InsightContext): Insight[] {
 }
 
 function formatMoney(v: number): string {
-  return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(v)
+  return formatCurrency(v)
 }

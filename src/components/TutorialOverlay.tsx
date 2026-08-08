@@ -12,7 +12,7 @@ const STEPS: TourStep[] = [
   {
     selector: '[data-tour="nav"]',
     title: 'Get around Clarity',
-    description: 'Use the sidebar to jump between your Dashboard, Budgets, Cash Flow forecast, Sinking Funds, Subscriptions, and Calculators.',
+    description: 'Use the sidebar to jump between your Dashboard, Budgets, Cash Flow forecast, Sinking Funds, Bills, and Calculators.',
   },
   {
     selector: '[data-tour="kpi-cards"]',

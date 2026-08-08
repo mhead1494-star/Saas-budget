@@ -1,12 +1,18 @@
+import { useState } from 'react'
 import clsx from 'clsx'
 import { useStore } from '../store/useStore'
 import { MonthlyBudgetView } from '../components/budgets/MonthlyBudgetView'
 import { PaycheckBudgetView } from '../components/budgets/PaycheckBudgetView'
 import { IncomeAdjustmentsCard } from '../components/budgets/IncomeAdjustmentsCard'
+import { RecurringBillsCard } from '../components/budgets/RecurringBillsCard'
+import { ImportCsvModal } from '../components/ImportCsvModal'
+import { Card } from '../components/ui/Card'
+import { Button } from '../components/ui/Button'
 
 export function Budgets() {
   const budgetMode = useStore((s) => s.budgetMode)
   const setBudgetMode = useStore((s) => s.setBudgetMode)
+  const [importOpen, setImportOpen] = useState(false)
 
   return (
     <div className="flex flex-col gap-6">
@@ -33,9 +39,26 @@ export function Budgets() {
         </div>
       </div>
 
-      <IncomeAdjustmentsCard />
+      <Card className="flex flex-wrap items-center justify-between gap-3 border-primary/20 bg-accent/30">
+        <div>
+          <p className="text-sm font-semibold text-text">Establish a baseline</p>
+          <p className="text-xs text-text-muted">
+            Import last month's bank statement to see how your actual spending compares to these budgets.
+          </p>
+        </div>
+        <Button variant="secondary" size="sm" onClick={() => setImportOpen(true)}>
+          Import statement
+        </Button>
+      </Card>
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <IncomeAdjustmentsCard />
+        <RecurringBillsCard />
+      </div>
 
       {budgetMode === 'monthly' ? <MonthlyBudgetView /> : <PaycheckBudgetView />}
+
+      <ImportCsvModal open={importOpen} onClose={() => setImportOpen(false)} />
     </div>
   )
 }

@@ -156,7 +156,7 @@ export function Settings() {
       <Card>
         <CardHeader title="Notifications" />
         <div className="flex flex-col gap-3">
-          <Toggle checked={notifyRenewals} onChange={setNotifyRenewals} label="Subscription renewal reminders" />
+          <Toggle checked={notifyRenewals} onChange={setNotifyRenewals} label="Bill due reminders" />
           <Toggle checked={notifyLowBalance} onChange={setNotifyLowBalance} label="Low-balance cash flow warnings" />
           <div className="max-w-xs">
             <Field label="Low-balance threshold" htmlFor="settings-threshold">

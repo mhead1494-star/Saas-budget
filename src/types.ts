@@ -102,7 +102,7 @@ export interface UserProfile {
   onboardingStep: number
 }
 
-export type ThemeId = 'forest' | 'beige' | 'midnight'
+export type ThemeId = 'forest' | 'beige' | 'midnight' | 'rose' | 'slate' | 'sunset'
 export type Mode = 'light' | 'dark'
 export type CurrencyCode = 'USD' | 'GBP' | 'EUR'
 

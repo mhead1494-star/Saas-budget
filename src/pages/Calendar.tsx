@@ -10,7 +10,7 @@ import { formatCurrency, formatDate, todayISO } from '../lib/format'
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
 const EVENT_STYLES: Record<CalendarEvent['type'], string> = {
-  subscription: 'bg-info/15 text-info',
+  bill: 'bg-info/15 text-info',
   debt: 'bg-danger/15 text-danger',
   paycheck: 'bg-success/15 text-success',
 }
@@ -69,7 +69,7 @@ export function Calendar() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-text">Calendar</h1>
-          <p className="mt-1 text-sm text-text-muted">Upcoming subscriptions, debt payments, and paychecks.</p>
+          <p className="mt-1 text-sm text-text-muted">Upcoming bills, debt payments, and paychecks.</p>
         </div>
         <div className="flex items-center gap-2">
           <Button variant="secondary" size="sm" onClick={() => setCursor(new Date(cursor.getFullYear(), cursor.getMonth() - 1, 1))}>
@@ -117,7 +117,7 @@ export function Calendar() {
                         className="h-1.5 w-1.5 rounded-full"
                         style={{
                           backgroundColor:
-                            e.type === 'subscription' ? 'var(--color-info)' : e.type === 'debt' ? 'var(--color-danger)' : 'var(--color-success)',
+                            e.type === 'bill' ? 'var(--color-info)' : e.type === 'debt' ? 'var(--color-danger)' : 'var(--color-success)',
                         }}
                       />
                     ))}
@@ -127,7 +127,7 @@ export function Calendar() {
             })}
           </div>
           <div className="mt-3 flex flex-wrap gap-3 text-xs text-text-muted">
-            <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-info" /> Subscriptions</span>
+            <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-info" /> Bills</span>
             <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-danger" /> Debt payments</span>
             <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-success" /> Paychecks</span>
           </div>
@@ -136,7 +136,7 @@ export function Calendar() {
         <Card>
           <CardHeader title={detailDay ? formatDate(detailDay, { weekday: 'long', month: 'long', day: 'numeric' }) : 'This month'} />
           {detailEvents.length === 0 ? (
-            <EmptyState icon="📅" title="Nothing scheduled" description="No subscriptions, debt payments, or paychecks land on this day." />
+            <EmptyState icon="📅" title="Nothing scheduled" description="No bills, debt payments, or paychecks land on this day." />
           ) : (
             <ul className="flex flex-col gap-2">
               {detailEvents.map((e, i) => (
@@ -159,7 +159,7 @@ export function Calendar() {
       <Card>
         <CardHeader title={`All events in ${monthLabel}`} />
         {events.length === 0 ? (
-          <EmptyState icon="📅" title="Nothing scheduled this month" description="Add subscriptions or debts with a due day to see them here." />
+          <EmptyState icon="📅" title="Nothing scheduled this month" description="Add bills or debts with a due day to see them here." />
         ) : (
           <div className="flex flex-col gap-2">
             {events.map((e, i) => (

@@ -12,7 +12,7 @@ import { Budgets } from './pages/Budgets'
 import { CashFlow } from './pages/CashFlow'
 import { NetWorth } from './pages/NetWorth'
 import { SinkingFunds } from './pages/SinkingFunds'
-import { Subscriptions } from './pages/Subscriptions'
+import { Bills } from './pages/Bills'
 import { Debts } from './pages/Debts'
 import { Calendar } from './pages/Calendar'
 import { Reports } from './pages/Reports'
@@ -62,7 +62,7 @@ export default function App() {
         <Route path="/cashflow" element={<CashFlow />} />
         <Route path="/net-worth" element={<NetWorth />} />
         <Route path="/sinking-funds" element={<SinkingFunds />} />
-        <Route path="/subscriptions" element={<Subscriptions />} />
+        <Route path="/bills" element={<Bills />} />
         <Route path="/debts" element={<Debts />} />
         <Route path="/calendar" element={<Calendar />} />
         <Route path="/reports" element={<Reports />} />

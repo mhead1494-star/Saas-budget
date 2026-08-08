@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { useStore } from '../../store/useStore'
+import { setCurrency } from '../../lib/format'
 import { OnboardingLayout } from './OnboardingLayout'
 import { initialWizardState } from './wizardState'
 import {
@@ -9,7 +10,7 @@ import {
   AccountsStepContent,
   CategoriesStepContent,
   SinkingFundStepContent,
-  SubscriptionsStepContent,
+  BillsStepContent,
   ThemeStepContent,
 } from './steps'
 
@@ -21,6 +22,11 @@ export function Onboarding() {
   const [state, setState] = useState(initialWizardState())
 
   if (onboardingComplete) return <Navigate to="/dashboard" replace />
+
+  // Synchronous (not an effect), same rationale as App.tsx: so every amount
+  // shown during onboarding reflects the currency just picked, not a stale
+  // default, without a one-frame flash of the wrong symbol.
+  setCurrency(state.currency)
 
   function update(patch: Partial<typeof state>) {
     setState((s) => ({ ...s, ...patch }))
@@ -82,9 +88,9 @@ export function Onboarding() {
       },
     },
     {
-      title: 'Add a few subscriptions',
-      subtitle: "We'll track renewals and total recurring spend for you.",
-      content: <SubscriptionsStepContent state={state} update={update} />,
+      title: 'Add your recurring bills',
+      subtitle: "Rent, utilities, subscriptions — we'll track due dates and total recurring spend for you.",
+      content: <BillsStepContent state={state} update={update} />,
       onNext: () => setStep(6),
       onSkip: () => {
         update({ subscriptions: [] })

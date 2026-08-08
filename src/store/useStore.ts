@@ -18,6 +18,7 @@ import type {
   UserProfile,
 } from '../types'
 import { applyCategoryRules } from '../lib/categoryRules'
+import { dueDateThisMonth, nextRenewalAfter } from '../lib/calendar'
 import {
   STARTER_CATEGORIES,
   buildAccountsFromBalances,
@@ -28,7 +29,7 @@ import {
 } from '../data/mockData'
 import { generateUpcomingPaychecks } from '../lib/paychecks'
 import { DEFAULT_THEME_ID } from '../theme/themes'
-import { addDays, todayISO } from '../lib/format'
+import { todayISO } from '../lib/format'
 
 export interface FinishOnboardingPayload {
   name: string
@@ -41,7 +42,14 @@ export interface FinishOnboardingPayload {
   currency: CurrencyCode
   selectedCategories: StarterCategory[]
   sinkingFund: { name: string; icon: string; targetAmount: number; targetDate: string | null } | null
-  subscriptions: Array<{ name: string; amount: number; billingCycle: Subscription['billingCycle']; category: string }>
+  subscriptions: Array<{
+    name: string
+    amount: number
+    billingCycle: Subscription['billingCycle']
+    category: string
+    dueDay: number
+    paidThisMonth: boolean
+  }>
   themeId: ThemeId
   mode: Mode
 }
@@ -111,6 +119,7 @@ interface ClarityState {
   addSubscription: (s: Omit<Subscription, 'id'>) => void
   updateSubscription: (id: string, patch: Partial<Subscription>) => void
   removeSubscription: (id: string) => void
+  payBillNow: (id: string) => void
 
   addPaycheck: (p: Omit<Paycheck, 'id'>) => void
   removePaycheck: (id: string) => void
@@ -219,14 +228,37 @@ export const useStore = create<ClarityState>()(
           : []
 
         const categoryIdByName = new Map(categories.map((c) => [c.name, c.id]))
-        const subscriptions: Subscription[] = payload.subscriptions.map((s, i) => ({
-          id: nextId('sub'),
-          name: s.name,
-          amount: s.amount,
-          billingCycle: s.billingCycle,
-          nextRenewal: addDays(todayISO(), 3 + i * 4),
-          category: categoryIdByName.get(s.category) ?? categories[0]?.id ?? '',
-        }))
+        const today = todayISO()
+        const billTransactions: Transaction[] = []
+        const subscriptions: Subscription[] = payload.subscriptions
+          .filter((s) => s.name.trim())
+          .map((s) => {
+            const categoryId = categoryIdByName.get(s.category) ?? categories[0]?.id ?? ''
+            const thisMonthDue = dueDateThisMonth(s.dueDay, today)
+            let nextRenewal: string
+            if (s.paidThisMonth) {
+              billTransactions.push({
+                id: nextId('txn'),
+                accountId: accounts[0]?.id ?? '',
+                date: thisMonthDue,
+                amount: -Math.abs(s.amount),
+                category: categoryId,
+                merchant: s.name.trim(),
+                isRecurring: true,
+              })
+              nextRenewal = nextRenewalAfter(thisMonthDue, s.billingCycle)
+            } else {
+              nextRenewal = thisMonthDue
+            }
+            return {
+              id: nextId('sub'),
+              name: s.name.trim(),
+              amount: s.amount,
+              billingCycle: s.billingCycle,
+              nextRenewal,
+              category: categoryId,
+            }
+          })
 
         set({
           profile: {
@@ -240,7 +272,7 @@ export const useStore = create<ClarityState>()(
             onboardingStep: 7,
           },
           accounts,
-          transactions,
+          transactions: [...transactions, ...billTransactions],
           categories,
           paychecks,
           sinkingFunds,
@@ -411,6 +443,30 @@ export const useStore = create<ClarityState>()(
       updateSubscription: (id, patch) =>
         set((s) => ({ subscriptions: s.subscriptions.map((sub) => (sub.id === id ? { ...sub, ...patch } : sub)) })),
       removeSubscription: (id) => set((s) => ({ subscriptions: s.subscriptions.filter((sub) => sub.id !== id) })),
+
+      payBillNow: (id) =>
+        set((s) => {
+          const bill = s.subscriptions.find((sub) => sub.id === id)
+          if (!bill) return {}
+          const accountId = s.accounts.find((a) => a.type === 'checking')?.id ?? s.accounts[0]?.id ?? ''
+          return {
+            subscriptions: s.subscriptions.map((sub) =>
+              sub.id === id ? { ...sub, nextRenewal: nextRenewalAfter(sub.nextRenewal, sub.billingCycle) } : sub,
+            ),
+            transactions: [
+              ...s.transactions,
+              {
+                id: nextId('txn'),
+                accountId,
+                date: todayISO(),
+                amount: -Math.abs(bill.amount),
+                category: bill.category,
+                merchant: bill.name,
+                isRecurring: true,
+              },
+            ],
+          }
+        }),
 
       addPaycheck: (p) => set((s) => ({ paychecks: [...s.paychecks, { ...p, id: nextId('pay') }] })),
       removePaycheck: (id) => set((s) => ({ paychecks: s.paychecks.filter((p) => p.id !== id) })),

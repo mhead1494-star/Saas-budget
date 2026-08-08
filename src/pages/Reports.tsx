@@ -139,6 +139,9 @@ function MonthlyReport({
   const donutData = categoryBreakdown(categories, transactions, selectedMonth)
   const selectedMonthLabel = months.find((m) => m.key === selectedMonth)?.label ?? selectedMonth
 
+  const totalBudgetTarget = categories.filter((c) => !c.archived).reduce((s, c) => s + c.monthlyTarget, 0)
+  const budgetDelta = totalBudgetTarget - expenses
+
   function exportMonth() {
     const rows = [['Date', 'Merchant', 'Category', 'Amount']]
     transactions
@@ -167,7 +170,7 @@ function MonthlyReport({
         </Button>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Card>
           <p className="text-xs font-medium text-text-muted">Income</p>
           <p className="mt-2 text-2xl font-bold text-text">{formatCurrency(income)}</p>
@@ -188,6 +191,14 @@ function MonthlyReport({
             {formatCurrency(income - expenses)}
           </p>
         </Card>
+        {totalBudgetTarget > 0 && (
+          <Card>
+            <p className="text-xs font-medium text-text-muted">vs. Budget ({formatCurrency(totalBudgetTarget)})</p>
+            <p className={clsx('mt-2 text-2xl font-bold', budgetDelta >= 0 ? 'text-success' : 'text-danger')}>
+              {budgetDelta >= 0 ? formatCurrency(budgetDelta) + ' under' : formatCurrency(Math.abs(budgetDelta)) + ' over'}
+            </p>
+          </Card>
+        )}
       </div>
 
       <SpendingDonut data={donutData} subtitle={selectedMonthLabel} />

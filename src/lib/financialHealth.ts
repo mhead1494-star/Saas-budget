@@ -133,11 +133,11 @@ export function computeHealthScore(input: HealthScoreInput): HealthScoreResult {
     },
     {
       key: 'subscription-ratio',
-      label: 'Subscription Load',
+      label: 'Bill Load',
       weight: 0.1,
       score: Math.round(subScore),
       contribution: 0,
-      description: `Subscriptions are ${(subRatio * 100).toFixed(1)}% of monthly income.`,
+      description: `Recurring bills are ${(subRatio * 100).toFixed(1)}% of monthly income.`,
     },
   ]
 
